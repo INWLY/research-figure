@@ -6,7 +6,7 @@ For a model framework, motivation figure, experimental composite or manuscript, 
 
 ## Start from the comparison
 
-Write the sentence the reader should be able to check. Identify the comparator, unit, denominator, scope and strongest counterexample. For raw records, run the companion [**`researcher-taste`**](https://github.com/INWLY/researcher-taste) skill's `references/data-analysis.md` / `scripts/paired_runs.py` before sketching. For a narrow request, deliver the edited artifact directly.
+Write the sentence the reader should be able to check. Identify the comparator, unit, denominator, scope and strongest counterexample. For raw records, run the companion [**`research-taste`**](https://github.com/INWLY/research-taste) skill's `references/data-analysis.md` / `scripts/paired_runs.py` before sketching. For a narrow request, deliver the edited artifact directly.
 
 | Reader's question | First view | Check |
 |---|---|---|
