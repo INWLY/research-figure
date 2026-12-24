@@ -65,7 +65,7 @@
 
 <p align="center">
   <img src="./assets/showcase_arch_wavelet_pipeline.png" alt="paper_arch_kit.py v2 生成的多阶段小波视频流水线图" width="100%" /><br/>
-  <sub>多阶段小波视频流水线：按阶段对齐波形、分布圆、等式胶囊与箭头连接器。</sub>
+  <sub>纯白 TikZ 印刷风三阶段小波视频流水线：多级平滑波形、虚线公式标、零竖线 <code>booktabs</code> 预算表与关键帧缩略带。</sub>
 </p>
 
 <table>
