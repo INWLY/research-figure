@@ -1,69 +1,93 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 246" width="1040" height="246"
-     font-family="Arial, Helvetica, DejaVu Sans, sans-serif" fill="#000000">
-  <title>research-figure skill architecture</title>
-  <rect x="0" y="0" width="1040" height="246" fill="#FFFFFF"/>
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 396" width="1280" height="396">
+  <title>research-figure architecture</title>
+  <rect x="0" y="0" width="1280" height="396" fill="#FFFFFF"/>
 
-  <rect x="18" y="18" width="1004" height="178" rx="6" fill="#FBF5F2" stroke="#000000" stroke-width="1.2"/>
-  <text x="36" y="42" font-size="14" font-weight="bold" fill="#000000">research-figure</text>
-  <text x="155" y="42" font-size="12.5" fill="#334155">Scanning Test · Arial/Helvetica default · vector PDF · print-width checks</text>
+  <!-- Left anchors (exact twin of research-taste Option B) -->
+  <g transform="translate(64, 0)">
+    <text x="0" y="132" fill="#1E3348"
+          font-family="Georgia, 'Times New Roman', serif" font-size="38" letter-spacing="-0.6">
+      <tspan font-weight="bold">research-</tspan><tspan font-style="italic" font-weight="normal">figure</tspan>
+    </text>
+    <rect x="2" y="146" width="52" height="3" rx="1.5" fill="#C44E52"/>
+    <text x="2" y="172" fill="#64748B" font-family="Arial, Helvetica, sans-serif" font-size="13.5">
+      Scanning Test · vector PDF
+    </text>
 
-  <!-- Entry node -->
-  <rect x="36" y="76" width="166" height="88" rx="4" fill="#B65B3A" stroke="#000000" stroke-width="1.1"/>
-  <g text-anchor="middle" fill="#FFFFFF">
-    <text x="119" y="112" font-size="14" font-weight="bold">SKILL.md</text>
-    <text x="119" y="134" font-size="11.5">Load only the</text>
-    <text x="119" y="150" font-size="11.5">needed guide</text>
+    <text x="0" y="330" fill="#1E3348"
+          font-family="Georgia, 'Times New Roman', serif" font-size="29" letter-spacing="-0.4">
+      <tspan font-weight="bold">research-</tspan><tspan font-style="italic" font-weight="normal">taste</tspan>
+    </text>
+    <rect x="2" y="343" width="42" height="2.8" rx="1.4" fill="#2563EB"/>
+    <text x="2" y="365" fill="#64748B" font-family="Arial, Helvetica, sans-serif" font-size="12.5">
+      Standalone companion repo
+    </text>
   </g>
 
-  <!-- Routing arrows -->
-  <path d="M202 120 H232 M232 76 V164" stroke="#000000" stroke-width="1.2" fill="none"/>
-  <g stroke="#000000" stroke-width="1.2">
-    <line x1="232" y1="76" x2="254" y2="76"/>
-    <line x1="232" y1="120" x2="254" y2="120"/>
-    <line x1="232" y1="164" x2="254" y2="164"/>
+  <!-- Center smooth terracotta Bezier fan from SKILL.md -->
+  <g fill="none" stroke="#E2A4A6" stroke-width="1.95" stroke-linecap="round">
+    <path d="M 378 134 C 410 134, 408 62, 434 62"/>
+    <path d="M 378 134 C 406 134, 410 120, 434 120"/>
   </g>
-  <g fill="#000000">
-    <polygon points="258,76 250,72.5 250,79.5"/>
-    <polygon points="258,120 250,116.5 250,123.5"/>
-    <polygon points="258,164 250,160.5 250,167.5"/>
-  </g>
+  <path d="M 378 134 C 410 134, 408 178, 434 178"
+        fill="none" stroke="#C44E52" stroke-width="2.2" stroke-linecap="round"/>
 
-  <!-- 3 Reference rows -->
-  <g font-size="12">
-    <rect x="260" y="59" width="538" height="34" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
-    <text x="276" y="80">Paper figures &amp; layout</text>
-    <text x="466" y="80" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="11">paper-figures.md, paper_canvas.py</text>
-
-    <rect x="260" y="103" width="538" height="34" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
-    <text x="276" y="124">Architectures &amp; diagrams</text>
-    <text x="466" y="124" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="11">complex-architecture.md, architecture.py</text>
-
-    <rect x="260" y="147" width="538" height="34" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
-    <text x="276" y="168">Plots, tables &amp; code</text>
-    <text x="466" y="168" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="11">kaiming_plot_kit.py, templates/*.tex</text>
-  </g>
-
-  <!-- Output arrows to verification box -->
-  <g stroke="#000000" stroke-width="1.2">
-    <line x1="798" y1="76" x2="824" y2="76"/>
-    <line x1="798" y1="120" x2="824" y2="120"/>
-    <line x1="798" y1="164" x2="824" y2="164"/>
-    <line x1="824" y1="76" x2="824" y2="164"/>
-    <line x1="824" y1="120" x2="844" y2="120"/>
-  </g>
-  <polygon points="848,120 840,116.5 840,123.5" fill="#000000"/>
-
-  <rect x="850" y="72" width="152" height="96" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.1"/>
-  <g text-anchor="middle" font-size="11.5">
-    <text x="926" y="99" font-weight="bold">Delivery Checks</text>
-    <text x="926" y="120" fill="#1F2937">Vector PDF + SVG</text>
-    <text x="926" y="138" fill="#1F2937">check_svg.py (&gt;=6.5pt)</text>
-    <text x="926" y="156" fill="#1F2937">100% zoom inspection</text>
-  </g>
-
-  <!-- Companion skill note -->
-  <text x="520" y="224" text-anchor="middle" font-size="11.5" fill="#334155">
-    Companion skill for problem discovery, paired run audits, and paper writing: github.com/INWLY/research-taste
+  <!-- Central hollow terracotta SKILL.md dot -->
+  <circle cx="372" cy="134" r="7.5" fill="#FFFFFF" stroke="#C44E52" stroke-width="2.4"/>
+  <text x="372" y="114" text-anchor="middle" fill="#9A3F42"
+        font-family="Consolas, 'DejaVu Sans Mono', monospace" font-size="11.5" font-weight="bold">
+    SKILL.md
   </text>
+
+  <!-- Subtle companion connectors -->
+  <path d="M 356 330 L 424 330" fill="none" stroke="#93B4E8" stroke-width="1.6" stroke-dasharray="4,4"/>
+  <path d="M 826 254 L 826 293" fill="none" stroke="#2563EB" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <polygon points="826,299 821.8,291 830.2,291" fill="#2563EB"/>
+  <text x="838" y="280" fill="#1D4ED8" font-family="Arial, Helvetica, sans-serif" font-size="11.5">
+    Pairs with raw-log audits &amp; writing
+  </text>
+
+  <!-- Right rows -->
+  <g font-family="Arial, Helvetica, sans-serif">
+    <!-- Row 1 -->
+    <rect x="442" y="38" width="774" height="48" rx="8" fill="#FDFBFA" stroke="#EADBD8" stroke-width="1.15"/>
+    <circle cx="434" cy="62" r="4.5" fill="#FFFFFF" stroke="#D97A7D" stroke-width="2.0"/>
+    <text x="468" y="67" fill="#C44E52" font-size="13.5" font-weight="bold">1</text>
+    <text x="496" y="67" fill="#1E3348" font-size="14.5" font-weight="bold">Paper figures &amp; layout</text>
+    <text x="696" y="66.5" fill="#64748B" font-family="Consolas, 'DejaVu Sans Mono', monospace" font-size="11.5">paper-figures.md · paper_canvas.py</text>
+    <text x="984" y="67" fill="#475569" font-size="12.5">Scanning Test, captions &amp; rhythm</text>
+
+    <!-- Row 2 -->
+    <rect x="442" y="96" width="774" height="48" rx="8" fill="#FDFBFA" stroke="#EADBD8" stroke-width="1.15"/>
+    <circle cx="434" cy="120" r="4.5" fill="#FFFFFF" stroke="#D97A7D" stroke-width="2.0"/>
+    <text x="468" y="125" fill="#C44E52" font-size="13.5" font-weight="bold">2</text>
+    <text x="496" y="125" fill="#1E3348" font-size="14.5" font-weight="bold">Complex architectures</text>
+    <text x="696" y="124.5" fill="#64748B" font-family="Consolas, 'DejaVu Sans Mono', monospace" font-size="11.5">complex-architecture.md · arch.py</text>
+    <text x="984" y="125" fill="#475569" font-size="12.5">Clean routing &amp; anti-AI-HTML</text>
+
+    <!-- Row 3 (focal) -->
+    <rect x="442" y="154" width="774" height="48" rx="8" fill="#FDF2F2" stroke="#E8BABA" stroke-width="1.25"/>
+    <circle cx="434" cy="178" r="5" fill="#C44E52" stroke="#9A3F42" stroke-width="1.5"/>
+    <text x="468" y="183" fill="#9A3F42" font-size="13.5" font-weight="bold">3</text>
+    <text x="496" y="183" fill="#1E3348" font-size="14.5" font-weight="bold">Plots, tables &amp; code</text>
+    <text x="696" y="182.5" fill="#9A3F42" font-family="Consolas, 'DejaVu Sans Mono', monospace" font-size="11.5">visuals-and-tables.md · plot_kit.py</text>
+    <text x="984" y="183" fill="#1E3348" font-size="12.5">Arial / zlab / Morandi &amp; 0-rule tables</text>
+
+    <!-- Compact delivery checks bar -->
+    <rect x="442" y="216" width="774" height="36" rx="7" fill="#FFFFFF" stroke="#DCE4EE" stroke-width="1.1"/>
+    <text x="468" y="238.5" fill="#1E3348" font-size="12.5" font-weight="bold">Delivery Checks:</text>
+    <text x="588" y="238.5" fill="#475569" font-size="12.5">
+      Vector PDF + editable SVG  ·  check_svg.py (≥ 6.5 pt at placed width)  ·  100% zoom visual audit
+    </text>
+
+    <!-- Companion research-taste strip -->
+    <rect x="442" y="301" width="774" height="58" rx="9" fill="#F4F7FB" stroke="#CBD5E1" stroke-width="1.2"/>
+    <circle cx="434" cy="330" r="4.8" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.1"/>
+    <text x="468" y="326" fill="#1D4ED8" font-size="13.5" font-weight="bold">Modes 0 / 1 / 2 / D / 4 · Research &amp; Writing</text>
+    <text x="1192" y="326" text-anchor="end" fill="#1D4ED8"
+          font-family="Consolas, 'DejaVu Sans Mono', monospace" font-size="11.5">INWLY/research-taste</text>
+    <text x="468" y="346" fill="#475569" font-family="Consolas, 'DejaVu Sans Mono', monospace" font-size="11.5">
+      exploration.md  ·  problem-formulation.md  ·  paired_runs.py  ·  paper-writing.md
+    </text>
+  </g>
 </svg>
