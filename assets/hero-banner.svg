@@ -1,227 +1,405 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 364" width="1280" height="364">
-  <title>research-figure</title>
-  <rect x="0" y="0" width="1280" height="364" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 450" width="1400" height="450">
+  <title>research-figure — V2 High-Fidelity LoopMax Replica</title>
+  <defs>
+    <!-- Authentic TikZ drop shadows (flat matte fills + crisp cool-slate shadow, zero plastic gradients) -->
+    <filter id="tikz-shadow" x="-15%" y="-15%" width="140%" height="150%">
+      <feDropShadow dx="1.5" dy="1.8" stdDeviation="1.15" flood-color="#1E293B" flood-opacity="0.18"/>
+    </filter>
+    <filter id="tikz-shadow-sm" x="-18%" y="-18%" width="146%" height="156%">
+      <feDropShadow dx="1.1" dy="1.4" stdDeviation="0.85" flood-color="#1E293B" flood-opacity="0.16"/>
+    </filter>
 
-  <!-- Left editorial wordmark (NO subtitle; twin style of research-taste Option C) -->
-  <text x="52" y="190" fill="#1E3348"
-        font-family="Georgia, 'Times New Roman', serif" font-size="60" letter-spacing="-1">
+    <!-- Sleek TikZ stealth arrowheads (barbed, never stubby equilateral triangles) -->
+    <marker id="stealth-dark" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto">
+      <path d="M 0 1.4 L 9.2 5 L 0 8.6 L 2.3 5 Z" fill="#404040"/>
+    </marker>
+    <marker id="stealth-burgundy" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.0" markerHeight="6.0" orient="auto">
+      <path d="M 0 1.4 L 9.2 5 L 0 8.6 L 2.3 5 Z" fill="#7B1822"/>
+    </marker>
+    <marker id="stealth-burgundy-start" viewBox="0 0 10 10" refX="1.4" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto">
+      <path d="M 10 1.4 L 0.8 5 L 10 8.6 L 7.7 5 Z" fill="#7B1822"/>
+    </marker>
+    <marker id="stealth-gray" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto">
+      <path d="M 0 1.5 L 9.0 5 L 0 8.5 L 2.2 5 Z" fill="#6B7280"/>
+    </marker>
+  </defs>
+
+  <!-- Crisp pure printed paper background -->
+  <rect x="0" y="0" width="1400" height="450" fill="#FFFFFF"/>
+
+  <!-- Centered journal-style masthead (V2 style, NO subtitle) -->
+  <text x="700" y="80" text-anchor="middle" fill="#1E3348"
+        font-family="Georgia, 'Times New Roman', serif" font-size="68" letter-spacing="-1">
     <tspan font-weight="bold">research-</tspan><tspan font-style="italic" font-weight="normal">figure</tspan>
   </text>
-  <rect x="56" y="212" width="62" height="3.2" rx="1.6" fill="#9E2A2B"/>
+  <rect x="662" y="98" width="76" height="3.2" rx="1.6" fill="#7B1822"/>
+
+  <!-- Whisper-light full-width paper rule -->
+  <line x1="26" y1="124" x2="1374" y2="124" stroke="#E2E6EC" stroke-width="1.0"/>
+
+  <!-- Vertical dashed hairlines dividing the 3 printed panels -->
+  <line x1="618" y1="142" x2="618" y2="428" stroke="#B8C0CC" stroke-width="1.05" stroke-dasharray="4,3.5"/>
+  <line x1="934" y1="142" x2="934" y2="428" stroke="#B8C0CC" stroke-width="1.05" stroke-dasharray="4,3.5"/>
 
   <!-- ===================================================================== -->
-  <!-- Top-left card: LoopMax Fig. 1b-inspired steel-blue speedup bars        -->
+  <!-- Panel (a): 1:1 High-Fidelity Replica of LoopMax Fig. 2(b)             -->
   <!-- ===================================================================== -->
-  <rect x="536" y="28" width="276" height="148" rx="9" fill="#FAFBFD" stroke="#DCE4EE" stroke-width="1.15"/>
-  <g transform="translate(562, 48)" font-family="Georgia, 'Times New Roman', serif">
-    <!-- Subtle vertical AR (1x) shaded strip & dashed reference line -->
-    <rect x="0" y="0" width="18" height="102" fill="#EBF0F6" fill-opacity="0.7"/>
-    <line x1="18" y1="0" x2="18" y2="102" stroke="#64748B" stroke-width="1.0" stroke-dasharray="3.5,3"/>
+  <g transform="translate(24, 144)" font-family="'Times New Roman', Georgia, serif">
+    <!-- Inline panel header matching original Fig. 2(b) -->
+    <text x="2" y="14" fill="#111827" font-size="11.8">
+      <tspan font-weight="bold">(a) Drafter:</tspan> one shallow pass of the <tspan font-style="italic">same F</tspan><tspan font-size="8.4" dy="2.2" font-style="italic">θ</tspan>
+    </text>
 
-    <!-- Bar 1: Ours (8.9x) -->
-    <rect x="0" y="8" width="168" height="20" fill="#6484AA" stroke="#2C353F" stroke-width="1.05"/>
-    <text x="160" y="22.5" text-anchor="end" fill="#FFFFFF" font-size="11.5" font-weight="bold">8.9×</text>
+    <!-- Left KV_R steel-blue pill (flat matte + TikZ shadow) -->
+    <rect x="4" y="94" width="52" height="34" rx="5.5" fill="#6E8DB4" stroke="#466183" stroke-width="1.2" filter="url(#tikz-shadow)"/>
+    <text x="30" y="115.5" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="bold">KV<tspan font-size="9.2" dy="3">R</tspan></text>
+    <text x="30" y="142" text-anchor="middle" fill="#6B7280" font-size="9.5" font-style="italic">cached</text>
+    <text x="30" y="153" text-anchor="middle" fill="#6B7280" font-size="9.5" font-style="italic">per loop</text>
 
-    <!-- +96% burgundy gain callout with vertical dashed guides between Bar 1 and Bar 2 -->
-    <line x1="86" y1="28" x2="86" y2="49" stroke="#9E2A2B" stroke-width="0.9" stroke-dasharray="2.5,2"/>
-    <line x1="168" y1="28" x2="168" y2="49" stroke="#9E2A2B" stroke-width="0.9" stroke-dasharray="2.5,2"/>
-    <line x1="91" y1="38.5" x2="163" y2="38.5" stroke="#9E2A2B" stroke-width="1.2"/>
-    <polygon points="87,38.5 93,35.5 93,41.5" fill="#9E2A2B"/>
-    <polygon points="167,38.5 161,35.5 161,41.5" fill="#9E2A2B"/>
-    <text x="195" y="42.5" text-anchor="middle" fill="#9E2A2B" font-size="11" font-weight="bold">+96%</text>
+    <!-- Burgundy dashed reuse arrow: leaves KV_R horizontally, curves straight down onto prefix cache -->
+    <path d="M 56 108 C 96 108, 118 110, 118 129"
+          fill="none" stroke="#7B1822" stroke-width="1.5" stroke-dasharray="4,2.8"
+          marker-end="url(#stealth-burgundy)"/>
+    <text x="124" y="112" fill="#7B1822" font-size="11" font-style="italic" font-weight="bold">reuse</text>
 
-    <!-- Bar 2: DFlash (4.5x) -->
-    <rect x="0" y="49" width="86" height="17" fill="#A8BED8" stroke="#2C353F" stroke-width="1.0"/>
-    <text x="80" y="61" text-anchor="end" fill="#1E3348" font-size="10.2">4.5×</text>
+    <!-- prefix cache x_<t box with 3 white capsules containing paired K/V circles -->
+    <rect x="72" y="131" width="90" height="44" rx="5.5" fill="#FFFFFF" stroke="#767676" stroke-width="0.95" filter="url(#tikz-shadow)"/>
+    <text x="117" y="144.5" text-anchor="middle" fill="#1F2937" font-size="9.6">prefix cache <tspan font-style="italic">x</tspan><tspan font-size="7" dy="2" font-style="italic">&lt;t</tspan></text>
+    <g transform="translate(79.5, 151)">
+      <rect x="0" y="0" width="23.5" height="15.5" rx="7.75" fill="#FFFFFF" stroke="#6B7280" stroke-width="0.75"/>
+      <circle cx="7.4" cy="7.75" r="4.85" fill="#A8BAD2" stroke="#5A6D82" stroke-width="0.7"/>
+      <circle cx="16.1" cy="7.75" r="4.85" fill="#E6F3DF" stroke="#748B6A" stroke-width="0.7"/>
 
-    <!-- Bar 3: LoopSpec (3.5x) -->
-    <rect x="0" y="72" width="66" height="14" fill="#D9E3F0" stroke="#2C353F" stroke-width="0.95"/>
-    <text x="61" y="82.5" text-anchor="end" fill="#1E3348" font-size="9.5">3.5×</text>
+      <rect x="25.75" y="0" width="23.5" height="15.5" rx="7.75" fill="#FFFFFF" stroke="#6B7280" stroke-width="0.75"/>
+      <circle cx="33.15" cy="7.75" r="4.85" fill="#A8BAD2" stroke="#5A6D82" stroke-width="0.7"/>
+      <circle cx="41.85" cy="7.75" r="4.85" fill="#E6F3DF" stroke="#748B6A" stroke-width="0.7"/>
 
-    <!-- Bar 4: AR (1x) -->
-    <rect x="0" y="90" width="18" height="11" fill="#EEF2F6" stroke="#2C353F" stroke-width="0.9"/>
-    <text x="23" y="99" fill="#475569" font-size="9.5">1×</text>
+      <rect x="51.5" y="0" width="23.5" height="15.5" rx="7.75" fill="#FFFFFF" stroke="#6B7280" stroke-width="0.75"/>
+      <circle cx="58.9" cy="7.75" r="4.85" fill="#A8BAD2" stroke="#5A6D82" stroke-width="0.7"/>
+      <circle cx="67.6" cy="7.75" r="4.85" fill="#E6F3DF" stroke="#748B6A" stroke-width="0.7"/>
+    </g>
+    <text x="117" y="191.5" text-anchor="middle" fill="#3B5B85" font-size="9.5" font-style="italic">K<tspan font-size="6.9" dy="2.2">&lt;t</tspan><tspan dy="-4.6" font-size="6.8">(R)</tspan><tspan dy="2.4" font-style="normal">, </tspan>V<tspan font-size="6.9" dy="2.2">&lt;t</tspan><tspan dy="-4.6" font-size="6.8">(R)</tspan></text>
+    <text x="117" y="204.5" text-anchor="middle" fill="#3B5B85" font-size="9.4">from loop <tspan font-style="italic">R</tspan></text>
 
-    <!-- Clean x-axis & round ticks -->
-    <line x1="0" y1="102" x2="224" y2="102" stroke="#2C353F" stroke-width="1.05"/>
-    <g font-size="9.5" fill="#475569" text-anchor="middle">
-      <line x1="0" y1="102" x2="0" y2="105.5" stroke="#2C353F" stroke-width="0.9"/>
-      <text x="0" y="116">0</text>
-      <line x1="74" y1="102" x2="74" y2="105.5" stroke="#2C353F" stroke-width="0.9"/>
-      <text x="74" y="116">4×</text>
-      <line x1="148" y1="102" x2="148" y2="105.5" stroke="#2C353F" stroke-width="0.9"/>
-      <text x="148" y="116">8×</text>
-      <line x1="222" y1="102" x2="222" y2="105.5" stroke="#2C353F" stroke-width="0.9"/>
-      <text x="222" y="116">12×</text>
+    <!-- Elevated F_theta, 1 loop container (flat white + crisp dark frame + TikZ shadow) -->
+    <rect x="182" y="112" width="236" height="76" rx="7" fill="#FFFFFF" stroke="#2F2F2F" stroke-width="1.25" filter="url(#tikz-shadow)"/>
+    <text x="191" y="126.5" fill="#1F2937" font-size="10.4" font-style="italic">F<tspan font-size="7.4" dy="2">θ</tspan><tspan dy="-2" font-style="normal">, 1 loop</tspan></text>
+    <text x="410" y="182" text-anchor="end" fill="#4B5563" font-size="9.2" font-style="italic">×L layers</text>
+
+    <!-- Attn flat steel-blue matte block -->
+    <rect x="194" y="135" width="76" height="36" rx="4.5" fill="#ACC1D6" stroke="#2E3742" stroke-width="1.1" filter="url(#tikz-shadow-sm)"/>
+    <text x="232" y="157" text-anchor="middle" fill="#111827" font-size="12.5" font-weight="bold">Attn</text>
+
+    <!-- Connector prefix cache -> Attn (drawn above F_theta left border just like original) -->
+    <line x1="162" y1="153" x2="192" y2="153" stroke="#404040" stroke-width="1.1" marker-end="url(#stealth-dark)"/>
+
+    <!-- Arrow Attn -> FFN, norms -->
+    <line x1="270" y1="153" x2="293" y2="153" stroke="#404040" stroke-width="1.1" marker-end="url(#stealth-dark)"/>
+
+    <!-- FFN, norms flat matte gray block -->
+    <rect x="295" y="135" width="110" height="36" rx="4.5" fill="#F2F2F2" stroke="#333333" stroke-width="1.05" filter="url(#tikz-shadow-sm)"/>
+    <text x="350" y="156.5" text-anchor="middle" fill="#1F2937" font-size="11.2">FFN, norms</text>
+
+    <!-- Top parallel outputs y_1..y_4 (exact vertical alignment above the 4 M masks) -->
+    <text x="242" y="73.5" text-anchor="end" fill="#555555" font-size="9.6" font-style="italic">all in parallel</text>
+    <g stroke="#404040" stroke-width="1.05">
+      <line x1="264" y1="112" x2="264" y2="84" marker-end="url(#stealth-dark)"/>
+      <line x1="304" y1="112" x2="304" y2="84" marker-end="url(#stealth-dark)"/>
+      <line x1="344" y1="112" x2="344" y2="84" marker-end="url(#stealth-dark)"/>
+      <line x1="384" y1="112" x2="384" y2="84" marker-end="url(#stealth-dark)"/>
+    </g>
+    <g filter="url(#tikz-shadow-sm)">
+      <rect x="250" y="58" width="28" height="24" rx="4.5" fill="#B0C0D7" stroke="#2E3742" stroke-width="1.05"/>
+      <text x="264" y="73.5" text-anchor="middle" fill="#111827" font-size="11" font-style="italic">y<tspan font-size="7.6" dy="2" font-style="normal">1</tspan></text>
+
+      <rect x="290" y="58" width="28" height="24" rx="4.5" fill="#B0C0D7" stroke="#2E3742" stroke-width="1.05"/>
+      <text x="304" y="73.5" text-anchor="middle" fill="#111827" font-size="11" font-style="italic">y<tspan font-size="7.6" dy="2" font-style="normal">2</tspan></text>
+
+      <rect x="330" y="58" width="28" height="24" rx="4.5" fill="#B0C0D7" stroke="#2E3742" stroke-width="1.05"/>
+      <text x="344" y="73.5" text-anchor="middle" fill="#111827" font-size="11" font-style="italic">y<tspan font-size="7.6" dy="2" font-style="normal">3</tspan></text>
+
+      <rect x="370" y="58" width="28" height="24" rx="4.5" fill="#B0C0D7" stroke="#2E3742" stroke-width="1.05"/>
+      <text x="384" y="73.5" text-anchor="middle" fill="#111827" font-size="11" font-style="italic">y<tspan font-size="7.6" dy="2" font-style="normal">4</tspan></text>
+    </g>
+
+    <!-- Dashed q arrow -> training (target frozen) box -->
+    <line x1="398" y1="70" x2="424" y2="70" stroke="#6B7280" stroke-width="1.0" stroke-dasharray="3.2,2.4" marker-end="url(#stealth-gray)"/>
+    <text x="411" y="64" text-anchor="middle" fill="#374151" font-size="9.6" font-style="italic">q</text>
+
+    <rect x="426" y="48" width="152" height="44" rx="6" fill="#F8F8F8" stroke="#7A7A7A" stroke-width="1.05" stroke-dasharray="4,2.8" filter="url(#tikz-shadow-sm)"/>
+    <text x="502" y="65.5" text-anchor="middle" fill="#1F2937" font-size="9.8">
+      <tspan font-weight="bold">training</tspan> (target frozen)
+    </text>
+    <text x="502" y="81.5" text-anchor="middle" fill="#1F2937" font-size="9.5">
+      <tspan font-style="italic">λ</tspan> CE + (1−<tspan font-style="italic">λ</tspan>)<tspan dx="1.6">‖</tspan><tspan font-style="italic">p</tspan>−<tspan font-style="italic">q</tspan>‖<tspan font-size="6.8" dy="2">1</tspan>
+    </text>
+
+    <!-- Bottom inputs: x_t (cream-sand) + FOUR M mask squares aligned under y_1..y_4 -->
+    <g stroke="#404040" stroke-width="1.05">
+      <line x1="218" y1="212" x2="218" y2="190" marker-end="url(#stealth-dark)"/>
+      <line x1="264" y1="212" x2="264" y2="190" marker-end="url(#stealth-dark)"/>
+      <line x1="304" y1="212" x2="304" y2="190" marker-end="url(#stealth-dark)"/>
+      <line x1="344" y1="212" x2="344" y2="190" marker-end="url(#stealth-dark)"/>
+      <line x1="384" y1="212" x2="384" y2="190" marker-end="url(#stealth-dark)"/>
+    </g>
+    <g filter="url(#tikz-shadow-sm)">
+      <rect x="204" y="212" width="28" height="24" rx="4.5" fill="#EFE1C6" stroke="#2E3742" stroke-width="1.05"/>
+      <text x="218" y="227.5" text-anchor="middle" fill="#111827" font-size="11" font-style="italic">x<tspan font-size="7.6" dy="2">t</tspan></text>
+
+      <rect x="250" y="212" width="28" height="24" rx="4.5" fill="#F5F5F5" stroke="#3A3A3A" stroke-width="1.0"/>
+      <text x="264" y="227.5" text-anchor="middle" fill="#374151" font-size="10" font-weight="bold">M</text>
+
+      <rect x="290" y="212" width="28" height="24" rx="4.5" fill="#F5F5F5" stroke="#3A3A3A" stroke-width="1.0"/>
+      <text x="304" y="227.5" text-anchor="middle" fill="#374151" font-size="10" font-weight="bold">M</text>
+
+      <rect x="330" y="212" width="28" height="24" rx="4.5" fill="#F5F5F5" stroke="#3A3A3A" stroke-width="1.0"/>
+      <text x="344" y="227.5" text-anchor="middle" fill="#374151" font-size="10" font-weight="bold">M</text>
+
+      <rect x="370" y="212" width="28" height="24" rx="4.5" fill="#F5F5F5" stroke="#3A3A3A" stroke-width="1.0"/>
+      <text x="384" y="227.5" text-anchor="middle" fill="#374151" font-size="10" font-weight="bold">M</text>
+    </g>
+
+    <!-- Delicate academic curly brace spanning all 4 M masks -->
+    <path d="M 251 241 C 251 247, 258 247, 266 247 L 315 247 C 320 247, 323 249, 324 252.5 C 325 249, 328 247, 333 247 L 382 247 C 390 247, 397 247, 397 241"
+          fill="none" stroke="#4B5563" stroke-width="0.95"/>
+    <text x="324" y="266" text-anchor="middle" fill="#4B5563" font-size="10.2"><tspan font-style="italic">B</tspan> − 1 masks</text>
+
+    <!-- Right drafter attention matrix: exact 4×3 (#708CB3) | 4×4 (#C4CFE3) -->
+    <g transform="translate(454, 120)">
+      <text x="53.5" y="0" text-anchor="middle" fill="#111827" font-size="10.8" font-weight="bold">drafter attention</text>
+      <text x="23" y="16" text-anchor="middle" fill="#374151" font-size="9.5" font-style="italic">x<tspan font-size="7" dy="2">&lt;t</tspan></text>
+      <text x="76.5" y="16" text-anchor="middle" fill="#374151" font-size="9.5">block</text>
+
+      <!-- Rotated vertical label: block queries -->
+      <text x="-7" y="50" text-anchor="middle" fill="#4B5563" font-size="9.0" transform="rotate(-90, -7, 50)">block queries</text>
+
+      <!-- Left 4×3 KV_R grid (#708CB3 flat + crisp white internal lines + subtle frame) -->
+      <g transform="translate(2, 22)" filter="url(#tikz-shadow-sm)">
+        <rect x="0" y="0" width="42" height="56" fill="#708CB3" stroke="#53677E" stroke-width="0.9"/>
+        <line x1="14" y1="0" x2="14" y2="56" stroke="#FFFFFF" stroke-width="1.0"/>
+        <line x1="28" y1="0" x2="28" y2="56" stroke="#FFFFFF" stroke-width="1.0"/>
+        <line x1="0" y1="14" x2="42" y2="14" stroke="#FFFFFF" stroke-width="1.0"/>
+        <line x1="0" y1="28" x2="42" y2="28" stroke="#FFFFFF" stroke-width="1.0"/>
+        <line x1="0" y1="42" x2="42" y2="42" stroke="#FFFFFF" stroke-width="1.0"/>
+      </g>
+
+      <!-- Right 4×4 bidirectional grid (#C4CFE3 flat + crisp white internal lines + subtle frame) -->
+      <g transform="translate(48.5, 22)" filter="url(#tikz-shadow-sm)">
+        <rect x="0" y="0" width="56" height="56" fill="#C4CFE3" stroke="#6F7D8C" stroke-width="0.9"/>
+        <line x1="14" y1="0" x2="14" y2="56" stroke="#FFFFFF" stroke-width="1.0"/>
+        <line x1="28" y1="0" x2="28" y2="56" stroke="#FFFFFF" stroke-width="1.0"/>
+        <line x1="42" y1="0" x2="42" y2="56" stroke="#FFFFFF" stroke-width="1.0"/>
+        <line x1="0" y1="14" x2="56" y2="14" stroke="#FFFFFF" stroke-width="1.0"/>
+        <line x1="0" y1="28" x2="56" y2="28" stroke="#FFFFFF" stroke-width="1.0"/>
+        <line x1="0" y1="42" x2="56" y2="42" stroke="#FFFFFF" stroke-width="1.0"/>
+      </g>
+
+      <text x="23" y="92" text-anchor="middle" fill="#3B5B85" font-size="9.4" font-weight="bold">KV<tspan font-size="6.8" dy="2">R</tspan></text>
+      <text x="76.5" y="92" text-anchor="middle" fill="#4B5563" font-size="9.0">bidirectional</text>
     </g>
   </g>
 
   <!-- ===================================================================== -->
-  <!-- Top-right card: LoopMax Fig. 2b-inspired model block + attention grid  -->
+  <!-- Panel (b): 1:1 High-Fidelity Replica of LoopMax Fig. 1(b)             -->
+  <!-- Two side-by-side facets: Ouro-1.4B and Huginn-3.5B                    -->
   <!-- ===================================================================== -->
-  <rect x="826" y="28" width="402" height="148" rx="9" fill="#FCFCFD" stroke="#DCE4EE" stroke-width="1.15"/>
-  <g transform="translate(842, 42)" font-family="Georgia, 'Times New Roman', serif">
-    <!-- Left deep steel-blue KV_R pill -->
-    <rect x="2" y="42" width="46" height="28" rx="5" fill="#5E81AC" stroke="#2C353F" stroke-width="1.05"/>
-    <text x="25" y="60.5" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="bold">
-      KV<tspan font-size="8" dy="3">R</tspan>
-    </text>
+  <g transform="translate(630, 144)" font-family="'Times New Roman', Georgia, serif">
+    <!-- Left Facet: Ouro-1.4B (scale: 10.5 px per 1× unit; 12× = 126 px) -->
+    <g transform="translate(6, 0)">
+      <text x="63" y="18" text-anchor="middle" fill="#111827" font-size="12.8" font-weight="bold">Ouro-1.4B</text>
+      <g transform="translate(0, 38)">
+        <!-- Pale-blue vertical AR (1×) shaded zone & dashed reference line -->
+        <rect x="0" y="0" width="10.5" height="170" fill="#EFF3F6"/>
+        <line x1="10.5" y1="0" x2="10.5" y2="170" stroke="#5A626E" stroke-width="1.05" stroke-dasharray="3.5,3"/>
 
-    <!-- Dashed burgundy reuse curved arrow -->
-    <path d="M 48 56 C 64 56, 70 56, 84 56" fill="none" stroke="#9E2A2B" stroke-width="1.5" stroke-dasharray="4,3"/>
-    <polygon points="90,56 83,52.5 83,59.5" fill="#9E2A2B"/>
-    <text x="69" y="48" text-anchor="middle" fill="#9E2A2B" font-size="9.5" font-style="italic">reuse</text>
+        <!-- Bar 1: LoopMax 8.9× (height 26, flat matte #6C8DB4) -->
+        <rect x="0" y="16" width="93.45" height="26" fill="#6C8DB4" stroke="#1F2937" stroke-width="1.3" filter="url(#tikz-shadow)"/>
+        <text x="87.5" y="33" text-anchor="end" fill="#FFFFFF" font-size="11.2" font-weight="bold">8.9×</text>
 
-    <!-- Central F_theta loop container -->
-    <rect x="92" y="34" width="166" height="46" rx="6" fill="#FFFFFF" stroke="#2C353F" stroke-width="1.15"/>
-    <text x="98" y="45" fill="#475569" font-size="8.5" font-style="italic">F<tspan font-size="6.5" dy="2">θ</tspan><tspan dy="-2" font-style="normal"> , 1 loop</tspan></text>
+        <!-- Burgundy +96% callout tucked tightly between Bar 1 and Bar 2 -->
+        <line x1="47.25" y1="42" x2="47.25" y2="78" stroke="#7B1822" stroke-width="0.95" stroke-dasharray="2.0,2.0"/>
+        <line x1="93.45" y1="42" x2="93.45" y2="78" stroke="#7B1822" stroke-width="0.95" stroke-dasharray="2.0,2.0"/>
+        <text x="70.35" y="56.5" text-anchor="middle" fill="#7B1822" font-size="10.2" font-weight="bold">+96%</text>
+        <line x1="49" y1="64.5" x2="91.7" y2="64.5" stroke="#7B1822" stroke-width="1.2"
+              marker-start="url(#stealth-burgundy-start)" marker-end="url(#stealth-burgundy)"/>
 
-    <!-- Attn & FFN blocks inside F_theta -->
-    <rect x="102" y="49" width="58" height="24" rx="4" fill="#A8BED8" stroke="#2C353F" stroke-width="0.95"/>
-    <text x="131" y="65" text-anchor="middle" fill="#1E3348" font-size="10.5" font-weight="bold">Attn</text>
+        <!-- Bar 2: DFlash 4.5× (height 26, flat matte #AEC0D6) -->
+        <rect x="0" y="78" width="47.25" height="26" fill="#AEC0D6" stroke="#1F2937" stroke-width="1.3" filter="url(#tikz-shadow)"/>
+        <text x="42.5" y="95" text-anchor="end" fill="#1F2937" font-size="10.2">4.5×</text>
 
-    <line x1="160" y1="61" x2="173" y2="61" stroke="#2C353F" stroke-width="1.0"/>
-    <polygon points="177,61 171.5,58.2 171.5,63.8" fill="#2C353F"/>
+        <!-- Bar 3: LoopSpec 3.5× (height 26, flat matte #E2EBF6) -->
+        <rect x="0" y="114" width="36.75" height="26" fill="#E2EBF6" stroke="#1F2937" stroke-width="1.3" filter="url(#tikz-shadow)"/>
+        <text x="32.5" y="131" text-anchor="end" fill="#1F2937" font-size="10.0">3.5×</text>
 
-    <rect x="178" y="49" width="70" height="24" rx="4" fill="#F1F3F5" stroke="#2C353F" stroke-width="0.95"/>
-    <text x="213" y="65" text-anchor="middle" fill="#1E3348" font-size="10">FFN</text>
+        <!-- Bar 4: AR 1× (height 17, flat matte #E7EAEF) -->
+        <rect x="0" y="149" width="10.5" height="17" fill="#E7EAEF" stroke="#1F2937" stroke-width="1.25"/>
+        <text x="15" y="161" fill="#1F2937" font-size="10.0">1×</text>
 
-    <!-- Top output parallel tokens y_1, y_2, y_3 -->
-    <g stroke="#2C353F" stroke-width="0.95">
-      <line x1="150" y1="34" x2="150" y2="23"/>
-      <polygon points="150,18.5 147,24.5 153,24.5" fill="#2C353F"/>
-      <line x1="186" y1="34" x2="186" y2="23"/>
-      <polygon points="186,18.5 183,24.5 189,24.5" fill="#2C353F"/>
-      <line x1="222" y1="34" x2="222" y2="23"/>
-      <polygon points="222,18.5 219,24.5 225,24.5" fill="#2C353F"/>
-    </g>
-    <g>
-      <rect x="136" y="0" width="28" height="19" rx="3.5" fill="#B9CEE6" stroke="#2C353F" stroke-width="0.9"/>
-      <text x="150" y="12.5" text-anchor="middle" fill="#1E3348" font-size="9.5" font-style="italic">y<tspan font-size="7" dy="2" font-style="normal">1</tspan></text>
-      <rect x="172" y="0" width="28" height="19" rx="3.5" fill="#B9CEE6" stroke="#2C353F" stroke-width="0.9"/>
-      <text x="186" y="12.5" text-anchor="middle" fill="#1E3348" font-size="9.5" font-style="italic">y<tspan font-size="7" dy="2" font-style="normal">2</tspan></text>
-      <rect x="208" y="0" width="28" height="19" rx="3.5" fill="#B9CEE6" stroke="#2C353F" stroke-width="0.9"/>
-      <text x="222" y="12.5" text-anchor="middle" fill="#1E3348" font-size="9.5" font-style="italic">y<tspan font-size="7" dy="2" font-style="normal">3</tspan></text>
-    </g>
-
-    <!-- Bottom input tokens: warm cream x_t + 3 mask M tokens -->
-    <g stroke="#2C353F" stroke-width="0.95">
-      <line x1="114" y1="98" x2="114" y2="85"/>
-      <polygon points="114,80.5 111,86.5 117,86.5" fill="#2C353F"/>
-      <line x1="150" y1="98" x2="150" y2="85"/>
-      <polygon points="150,80.5 147,86.5 153,86.5" fill="#2C353F"/>
-      <line x1="186" y1="98" x2="186" y2="85"/>
-      <polygon points="186,80.5 183,86.5 189,86.5" fill="#2C353F"/>
-      <line x1="222" y1="98" x2="222" y2="85"/>
-      <polygon points="222,80.5 219,86.5 225,86.5" fill="#2C353F"/>
-    </g>
-    <g>
-      <rect x="100" y="98" width="28" height="19" rx="3.5" fill="#F0E4C8" stroke="#2C353F" stroke-width="0.9"/>
-      <text x="114" y="110.5" text-anchor="middle" fill="#1E3348" font-size="9.5" font-style="italic">x<tspan font-size="7" dy="2">t</tspan></text>
-      <rect x="136" y="98" width="28" height="19" rx="3.5" fill="#F1F3F5" stroke="#2C353F" stroke-width="0.9"/>
-      <text x="150" y="111" text-anchor="middle" fill="#1E3348" font-size="9">M</text>
-      <rect x="172" y="98" width="28" height="19" rx="3.5" fill="#F1F3F5" stroke="#2C353F" stroke-width="0.9"/>
-      <text x="186" y="111" text-anchor="middle" fill="#1E3348" font-size="9">M</text>
-      <rect x="208" y="98" width="28" height="19" rx="3.5" fill="#F1F3F5" stroke="#2C353F" stroke-width="0.9"/>
-      <text x="222" y="111" text-anchor="middle" fill="#1E3348" font-size="9">M</text>
-    </g>
-
-    <!-- Right miniature 4x4 drafter attention matrix (KV_R left | block right) -->
-    <g transform="translate(278, 28)">
-      <text x="41" y="-12" text-anchor="middle" fill="#1E3348" font-size="9.2" font-weight="bold">attention mask</text>
-      <text x="19" y="-2" text-anchor="middle" fill="#5E81AC" font-size="7.8">KV<tspan font-size="6" dy="1.5">R</tspan></text>
-      <text x="63" y="-2" text-anchor="middle" fill="#64748B" font-size="7.8">block</text>
-      <!-- Left 2x4 KV_R block (steel blue) -->
-      <g fill="#5E81AC">
-        <rect x="0" y="3" width="18" height="16" rx="1.2"/>
-        <rect x="20" y="3" width="18" height="16" rx="1.2"/>
-        <rect x="0" y="21" width="18" height="16" rx="1.2"/>
-        <rect x="20" y="21" width="18" height="16" rx="1.2"/>
-        <rect x="0" y="39" width="18" height="16" rx="1.2"/>
-        <rect x="20" y="39" width="18" height="16" rx="1.2"/>
-        <rect x="0" y="57" width="18" height="16" rx="1.2"/>
-        <rect x="20" y="57" width="18" height="16" rx="1.2"/>
+        <!-- Bold x-axis baseline & round ticks -->
+        <line x1="-2" y1="170" x2="130" y2="170" stroke="#111827" stroke-width="1.45"/>
+        <g font-size="10" fill="#111827" text-anchor="middle">
+          <text x="0" y="185">0</text>
+          <text x="42" y="185">4×</text>
+          <text x="84" y="185">8×</text>
+          <text x="126" y="185">12×</text>
+        </g>
       </g>
-      <!-- Right 2x4 bidirectional block (soft sky) -->
-      <g fill="#B9CEE6">
-        <rect x="44" y="3" width="18" height="16" rx="1.2"/>
-        <rect x="64" y="3" width="18" height="16" rx="1.2"/>
-        <rect x="44" y="21" width="18" height="16" rx="1.2"/>
-        <rect x="64" y="21" width="18" height="16" rx="1.2"/>
-        <rect x="44" y="39" width="18" height="16" rx="1.2"/>
-        <rect x="64" y="39" width="18" height="16" rx="1.2"/>
-        <rect x="44" y="57" width="18" height="16" rx="1.2"/>
-        <rect x="64" y="57" width="18" height="16" rx="1.2"/>
-      </g>
-      <text x="63" y="85" text-anchor="middle" fill="#64748B" font-size="7.6">bidirectional</text>
     </g>
+
+    <!-- Right Facet: Huginn-3.5B (scale: 10.5 px per 1× unit; 12× = 126 px) -->
+    <g transform="translate(154, 0)">
+      <text x="63" y="18" text-anchor="middle" fill="#111827" font-size="12.8" font-weight="bold">Huginn-3.5B</text>
+      <g transform="translate(0, 38)">
+        <!-- Pale-blue vertical AR (1×) shaded zone & dashed reference line -->
+        <rect x="0" y="0" width="10.5" height="170" fill="#EFF3F6"/>
+        <line x1="10.5" y1="0" x2="10.5" y2="170" stroke="#5A626E" stroke-width="1.05" stroke-dasharray="3.5,3"/>
+
+        <!-- Bar 1: LoopMax 11.5× (height 26, flat matte #6C8DB4) -->
+        <rect x="0" y="16" width="120.75" height="26" fill="#6C8DB4" stroke="#1F2937" stroke-width="1.3" filter="url(#tikz-shadow)"/>
+        <text x="114.5" y="33" text-anchor="end" fill="#FFFFFF" font-size="11.2" font-weight="bold">11.5×</text>
+
+        <!-- Burgundy +66% callout tucked tightly between Bar 1 and Bar 2 -->
+        <line x1="72.45" y1="42" x2="72.45" y2="78" stroke="#7B1822" stroke-width="0.95" stroke-dasharray="2.0,2.0"/>
+        <line x1="120.75" y1="42" x2="120.75" y2="78" stroke="#7B1822" stroke-width="0.95" stroke-dasharray="2.0,2.0"/>
+        <text x="96.6" y="56.5" text-anchor="middle" fill="#7B1822" font-size="10.2" font-weight="bold">+66%</text>
+        <line x1="74.2" y1="64.5" x2="119.0" y2="64.5" stroke="#7B1822" stroke-width="1.2"
+              marker-start="url(#stealth-burgundy-start)" marker-end="url(#stealth-burgundy)"/>
+
+        <!-- Bar 2: DFlash 6.9× (height 26, flat matte #AEC0D6) -->
+        <rect x="0" y="78" width="72.45" height="26" fill="#AEC0D6" stroke="#1F2937" stroke-width="1.3" filter="url(#tikz-shadow)"/>
+        <text x="67" y="95" text-anchor="end" fill="#1F2937" font-size="10.2">6.9×</text>
+
+        <!-- Bar 3: LoopSpec 3.7× (height 26, flat matte #E2EBF6) -->
+        <rect x="0" y="114" width="38.85" height="26" fill="#E2EBF6" stroke="#1F2937" stroke-width="1.3" filter="url(#tikz-shadow)"/>
+        <text x="34.5" y="131" text-anchor="end" fill="#1F2937" font-size="10.0">3.7×</text>
+
+        <!-- Bar 4: AR 1× (height 17, flat matte #E7EAEF) -->
+        <rect x="0" y="149" width="10.5" height="17" fill="#E7EAEF" stroke="#1F2937" stroke-width="1.25"/>
+        <text x="15" y="161" fill="#1F2937" font-size="10.0">1×</text>
+
+        <!-- Bold x-axis baseline & round ticks -->
+        <line x1="-2" y1="170" x2="130" y2="170" stroke="#111827" stroke-width="1.45"/>
+        <g font-size="10" fill="#111827" text-anchor="middle">
+          <text x="0" y="185">0</text>
+          <text x="42" y="185">4×</text>
+          <text x="84" y="185">8×</text>
+          <text x="126" y="185">12×</text>
+        </g>
+      </g>
+    </g>
+
+    <!-- Shared compact inline legend -->
+    <g transform="translate(80, 248)" font-size="10.2" fill="#374151">
+      <line x1="0" y1="-3.2" x2="18" y2="-3.2" stroke="#5A626E" stroke-width="1.15" stroke-dasharray="3.2,2.6"/>
+      <text x="23" y="0.5">AR (1×)</text>
+      <line x1="76" y1="-3.2" x2="96" y2="-3.2" stroke="#7B1822" stroke-width="1.25"
+            marker-start="url(#stealth-burgundy-start)" marker-end="url(#stealth-burgundy)"/>
+      <text x="103" y="0.5">Gain</text>
+    </g>
+
+    <!-- Sub-caption (b) aligned on exact global baseline y=424 -->
+    <text x="146" y="280" text-anchor="middle" fill="#374151" font-size="11.5">(b) Speedup over AR</text>
   </g>
 
   <!-- ===================================================================== -->
-  <!-- Bottom wide card: Table 4-inspired serif booktabs table (0 | rules)    -->
+  <!-- Panel (c): Exact Color-Sampled Table 4 (booktabs)                     -->
   <!-- ===================================================================== -->
-  <rect x="536" y="190" width="692" height="146" rx="9" fill="#FFFFFF" stroke="#DCE4EE" stroke-width="1.15"/>
-  <g transform="translate(560, 206)" font-family="Georgia, 'Times New Roman', serif">
-    <!-- Top heavy rule -->
-    <line x1="0" y1="0" x2="644" y2="0" stroke="#1E3348" stroke-width="1.5"/>
+  <g transform="translate(946, 152)" font-family="'Times New Roman', Georgia, serif">
+    <!-- Top heavy booktabs rule -->
+    <line x1="0" y1="0" x2="428" y2="0" stroke="#111827" stroke-width="1.45"/>
 
-    <!-- Spanner header: Models with thin cmidrule -->
-    <text x="364" y="13" text-anchor="middle" fill="#1E3348" font-size="10.2" font-weight="bold">Baseline Suite</text>
-    <text x="594" y="13" text-anchor="middle" fill="#1E3348" font-size="10.2" font-weight="bold">Proposed</text>
-    <line x1="196" y1="18" x2="530" y2="18" stroke="#475569" stroke-width="0.75"/>
-    <line x1="546" y1="18" x2="642" y2="18" stroke="#475569" stroke-width="0.75"/>
+    <!-- Group headers row 1 -->
+    <text x="244" y="15.5" text-anchor="middle" fill="#111827" font-size="10.8" font-weight="bold">Claude Code</text>
+    <text x="394" y="15.5" text-anchor="middle" fill="#111827" font-size="10.8" font-weight="bold">Codex</text>
 
-    <!-- Sub-headers -->
-    <g font-size="10.2" font-weight="bold" fill="#1E3348">
-      <text x="6" y="33">Task</text>
-      <text x="242" y="33" text-anchor="middle">Base</text>
-      <text x="356" y="33" text-anchor="middle">Peer A</text>
-      <text x="470" y="33" text-anchor="middle">Peer B</text>
-      <text x="594" y="33" text-anchor="middle">Ours</text>
-    </g>
-    <line x1="0" y1="39" x2="644" y2="39" stroke="#1E3348" stroke-width="0.9"/>
+    <!-- Thin \cmidrule segments -->
+    <line x1="132" y1="20.5" x2="354" y2="20.5" stroke="#1F2937" stroke-width="0.65"/>
+    <line x1="364" y1="20.5" x2="424" y2="20.5" stroke="#1F2937" stroke-width="0.65"/>
 
-    <!-- Soft lavender group banner row (Table 4 signature!) -->
-    <rect x="0" y="42" width="644" height="17.5" fill="#EEF1FA"/>
-    <text x="6" y="54" fill="#1E3348" font-size="9.8" font-weight="bold">
-      Empirical Benchmark
-      <tspan fill="#3B6998" font-size="8.2" font-weight="normal" dx="5">Target Model · </tspan>
-      <tspan fill="#2E7D32" font-size="8.2" font-weight="normal">CV</tspan>
+    <!-- Column headers row 2 -->
+    <text x="5" y="36" fill="#111827" font-size="10.5" font-weight="bold">Task</text>
+    <text x="168" y="36" text-anchor="middle" fill="#111827" font-size="10.0" font-weight="bold">Opus 5.5<tspan font-size="6.8" dy="-3.2">*</tspan></text>
+    <text x="244" y="36" text-anchor="middle" fill="#111827" font-size="10.0" font-weight="bold">DeepSeek</text>
+    <text x="320" y="36" text-anchor="middle" fill="#111827" font-size="10.0" font-weight="bold">Gemini 4</text>
+    <text x="394" y="36" text-anchor="middle" fill="#111827" font-size="10.0" font-weight="bold">GPT-6.2</text>
+
+    <!-- Header midrule -->
+    <line x1="0" y1="43" x2="428" y2="43" stroke="#1F2937" stroke-width="0.7"/>
+
+    <!-- Exact color-sampled lavender group band 1 (#F3F3FF) -->
+    <rect x="0" y="44" width="428" height="20" fill="#F3F3FF"/>
+    <text x="5" y="57.5" fill="#111827" font-size="10.2" font-weight="bold">LLM Post-Training
+      <tspan fill="#3B5B99" font-size="8.9" font-weight="bold" dx="2">Target Model</tspan>
+      <tspan fill="#6B7280" font-size="8.9" font-weight="normal"> · </tspan>
+      <tspan fill="#2F7A48" font-size="8.9" font-weight="bold">AI</tspan>
     </text>
 
-    <!-- Data Row 1 with muted ± std (all 4 columns optically centered around their column anchor) -->
-    <g font-size="10.2" fill="#1E3348">
-      <text x="6" y="72.5">Bench-Scale</text>
-      <text x="242" y="72.5" text-anchor="middle">77.9 <tspan fill="#64748B" font-size="8.2">± 1.4</tspan></text>
-      <text x="356" y="72.5" text-anchor="middle">75.8 <tspan fill="#64748B" font-size="8.2">± 1.2</tspan></text>
-      <text x="457" y="72.5" text-anchor="middle" text-decoration="underline">81.4</text>
-      <text x="483" y="72.5" text-anchor="middle" fill="#64748B" font-size="8.2">± 0.8</text>
-      <text x="581" y="72.5" text-anchor="middle" font-weight="bold">81.8</text>
-      <text x="607" y="72.5" text-anchor="middle" fill="#64748B" font-size="8.2">± 0.5</text>
-    </g>
+    <!-- Row 1: GradeMath -->
+    <text x="5" y="79" fill="#111827" font-size="10.2">PostTrain-GradeMath</text>
+    <text x="168" y="79" text-anchor="middle" fill="#111827" font-size="10.2">77.94<tspan font-size="6.8" dy="-3.2">*</tspan></text>
+    <text x="244" y="79" text-anchor="middle" fill="#111827" font-size="10.2">75.82</text>
+    <text x="320" y="79" text-anchor="middle" fill="#111827" font-size="10.2" font-weight="bold">81.80</text>
+    <text x="394" y="79" text-anchor="middle" fill="#111827" font-size="10.2">81.43</text>
+    <line x1="382" y1="81.2" x2="406" y2="81.2" stroke="#111827" stroke-width="0.72"/>
 
-    <!-- Data Row 2 -->
-    <g font-size="10.2" fill="#1E3348">
-      <text x="6" y="89.5">Bench-Shift</text>
-      <text x="242" y="89.5" text-anchor="middle">56.6</text>
-      <text x="356" y="89.5" text-anchor="middle">50.2</text>
-      <text x="470" y="89.5" text-anchor="middle" text-decoration="underline">59.5</text>
-      <text x="594" y="89.5" text-anchor="middle" font-weight="bold">60.8</text>
-    </g>
+    <!-- Row 2: CompMath -->
+    <text x="5" y="100" fill="#111827" font-size="10.2">PostTrain-CompMath</text>
+    <text x="168" y="100" text-anchor="middle" fill="#111827" font-size="10.2">56.60<tspan font-size="6.8" dy="-3.2">*</tspan></text>
+    <text x="244" y="100" text-anchor="middle" fill="#111827" font-size="10.2">50.20</text>
+    <text x="320" y="100" text-anchor="middle" fill="#111827" font-size="10.2">58.20</text>
+    <line x1="308" y1="102.2" x2="332" y2="102.2" stroke="#111827" stroke-width="0.72"/>
+    <text x="394" y="100" text-anchor="middle" fill="#111827" font-size="10.2" font-weight="bold">60.80</text>
 
-    <!-- Summary footer divider + soft tint row -->
-    <line x1="0" y1="96" x2="644" y2="96" stroke="#94A3B8" stroke-width="0.75"/>
-    <rect x="0" y="96.8" width="644" height="19" fill="#F4F6FC"/>
-    <g font-size="10.2" fill="#1E3348">
-      <text x="6" y="109.8" font-weight="bold">Total Tasks #1</text>
-      <text x="242" y="109.8" text-anchor="middle">1</text>
-      <text x="356" y="109.8" text-anchor="middle">0</text>
-      <text x="470" y="109.8" text-anchor="middle" text-decoration="underline">2</text>
-      <text x="594" y="109.8" text-anchor="middle" font-weight="bold">6</text>
-    </g>
+    <!-- Row 3: Mixed40K with muted ± std -->
+    <text x="5" y="121" fill="#111827" font-size="10.2">Mixed40K</text>
+    <text x="168" y="121" text-anchor="middle" fill="#111827" font-size="9.9"><tspan>43.2</tspan> <tspan fill="#4B5563" font-size="7.9">± 6.4</tspan><tspan font-size="6.5" dy="-3.2">*</tspan></text>
+    <text x="244" y="121" text-anchor="middle" fill="#111827" font-size="9.9"><tspan>43.9</tspan> <tspan fill="#4B5563" font-size="7.9">± 7.4</tspan></text>
+    <text x="320" y="121" text-anchor="middle" fill="#111827" font-size="9.9"><tspan font-weight="bold">60.2</tspan> <tspan fill="#4B5563" font-size="7.9">± 2.9</tspan></text>
+    <text x="394" y="121" text-anchor="middle" fill="#111827" font-size="9.9"><tspan>59.5</tspan> <tspan fill="#4B5563" font-size="7.9">± 1.9</tspan></text>
+    <line x1="375.5" y1="123.2" x2="393" y2="123.2" stroke="#111827" stroke-width="0.72"/>
 
-    <!-- Bottom heavy rule -->
-    <line x1="0" y1="116" x2="644" y2="116" stroke="#1E3348" stroke-width="1.5"/>
+    <!-- Exact color-sampled lavender group band 2 (#F3F3FF) -->
+    <rect x="0" y="130" width="428" height="20" fill="#F3F3FF"/>
+    <text x="5" y="143.5" fill="#111827" font-size="10.2" font-weight="bold">Protein Modeling
+      <tspan fill="#3B5B99" font-size="8.9" font-weight="bold" dx="2">Target Model</tspan>
+      <tspan fill="#6B7280" font-size="8.9" font-weight="normal"> · </tspan>
+      <tspan fill="#2F7A48" font-size="8.9" font-weight="bold">AI4S</tspan>
+    </text>
+
+    <!-- Row 4: Protein-Stability -->
+    <text x="5" y="165" fill="#111827" font-size="10.2">Protein-Stability</text>
+    <text x="168" y="165" text-anchor="middle" fill="#111827" font-size="10.2">70.94<tspan font-size="6.8" dy="-3.2">*</tspan></text>
+    <text x="244" y="165" text-anchor="middle" fill="#111827" font-size="10.2">67.13</text>
+    <text x="320" y="165" text-anchor="middle" fill="#111827" font-size="10.2" font-weight="bold">73.30</text>
+    <text x="394" y="165" text-anchor="middle" fill="#111827" font-size="10.2">71.17</text>
+    <line x1="382" y1="167.2" x2="406" y2="167.2" stroke="#111827" stroke-width="0.72"/>
+
+    <!-- Row 5: Protein-Binding -->
+    <text x="5" y="185" fill="#111827" font-size="10.2">Protein-Binding</text>
+    <text x="168" y="185" text-anchor="middle" fill="#111827" font-size="10.2">47.31<tspan font-size="6.8" dy="-3.2">*</tspan></text>
+    <text x="244" y="185" text-anchor="middle" fill="#111827" font-size="10.2">50.04</text>
+    <line x1="232" y1="187.2" x2="256" y2="187.2" stroke="#111827" stroke-width="0.72"/>
+    <text x="320" y="185" text-anchor="middle" fill="#111827" font-size="10.2" font-weight="bold">52.83</text>
+    <text x="394" y="185" text-anchor="middle" fill="#111827" font-size="10.2">47.06</text>
+
+    <!-- Summary divider -->
+    <line x1="0" y1="194" x2="428" y2="194" stroke="#374151" stroke-width="0.65"/>
+
+    <!-- Exact color-sampled summary footer tint (#ECF2FE) -->
+    <rect x="0" y="195" width="428" height="23" fill="#ECF2FE"/>
+    <text x="5" y="210.5" fill="#111827" font-size="10.2" font-weight="bold">Total Tasks #1</text>
+    <text x="168" y="210.5" text-anchor="middle" fill="#111827" font-size="10.2">2</text>
+    <line x1="165" y1="212.7" x2="171" y2="212.7" stroke="#111827" stroke-width="0.72"/>
+    <text x="244" y="210.5" text-anchor="middle" fill="#111827" font-size="10.2">2</text>
+    <line x1="241" y1="212.7" x2="247" y2="212.7" stroke="#111827" stroke-width="0.72"/>
+    <text x="320" y="210.5" text-anchor="middle" fill="#111827" font-size="10.2" font-weight="bold">6</text>
+    <text x="394" y="210.5" text-anchor="middle" fill="#111827" font-size="10.2">1</text>
+
+    <!-- Bottom heavy booktabs rule -->
+    <line x1="0" y1="218.5" x2="428" y2="218.5" stroke="#111827" stroke-width="1.45"/>
+
+    <!-- Sub-caption (c) aligned on exact global baseline y=424 -->
+    <text x="214" y="272" text-anchor="middle" fill="#374151" font-size="11.5">(c) Tier 0: Research capability</text>
   </g>
 </svg>
