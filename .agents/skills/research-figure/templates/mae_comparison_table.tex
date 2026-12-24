@@ -1,0 +1,37 @@
+% =============================================================================
+% MAE / Zhuang Liu Lab Zero-Vertical-Rule Comparison Table Template
+% Adapted from MAE (He et al., 2022) & zlab-princeton-internal/figure-guide (CC BY 4.0)
+% Standards: zero vertical rules, fixed-width centered numeric columns,
+% sentence-case headers, bold BEST result per column only, caption below table.
+% =============================================================================
+% Required preamble packages & helper macros:
+%   \usepackage{array}
+%   \usepackage[font=footnotesize,position=bottom]{caption}
+%
+%   % Fixed-width centered column, e.g., x{54}
+%   \newcolumntype{x}[1]{>{\centering\arraybackslash}p{#1pt}}
+%
+%   % Thicker horizontal rule (\shline) under header and at table bottom
+%   \newlength\savewidth
+%   \newcommand\shline{\noalign{\global\savewidth\arrayrulewidth
+%     \global\arrayrulewidth 1pt}\hline\noalign{\global\arrayrulewidth\savewidth}}
+%
+%   % Compact padding, row spacing, centered small font
+%   \newcommand{\tablestyle}[2]{\setlength{\tabcolsep}{#1}%
+%     \renewcommand{\arraystretch}{#2}\centering\footnotesize}
+
+\begin{table}[t]
+{\tablestyle{4pt}{1.1}
+\begin{tabular}{lx{54}x{54}x{54}}
+method & top-1 acc. (\%) & params (M) & FLOPs (G) \\
+\shline
+Baseline A & XX.X & XX.X & XX.X \\
+Baseline B & XX.X & XX.X & XX.X \\
+ours & \textbf{XX.X} & \textbf{XX.X} & \textbf{XX.X} \\
+\shline
+\end{tabular}}
+\caption{\textbf{Comparison with strong baselines on [Dataset].}
+Replace \texttt{XX.X} placeholders with checked measurements computed at identical precision.
+Bold marks only the best value in each column (never bold whole rows or headers).}
+\label{tab:mae_comparison}
+\end{table}

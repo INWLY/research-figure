@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 260" width="1120" height="260"
+     font-family="Arial, Helvetica, DejaVu Sans, sans-serif">
+  <title>research-figure — Publication-grade ML/AI figures, architectures, and tables</title>
+  <rect x="0" y="0" width="1120" height="260" rx="10" fill="#F6F8FB" stroke="#000000" stroke-width="1.2"/>
+
+  <!-- Subtle architectural grid on right side -->
+  <g stroke="#DCE4EE" stroke-width="0.9">
+    <line x1="740" y1="22" x2="740" y2="238"/>
+    <line x1="820" y1="22" x2="820" y2="238"/>
+    <line x1="900" y1="22" x2="900" y2="238"/>
+    <line x1="980" y1="22" x2="980" y2="238"/>
+    <line x1="1060" y1="22" x2="1060" y2="238"/>
+    <line x1="705" y1="60" x2="1090" y2="60"/>
+    <line x1="705" y1="120" x2="1090" y2="120"/>
+    <line x1="705" y1="180" x2="1090" y2="180"/>
+  </g>
+
+  <!-- Left title block -->
+  <rect x="44" y="42" width="106" height="24" rx="3" fill="#1B3B6F"/>
+  <text x="97" y="58.5" text-anchor="middle" font-size="11.5" fill="#FFFFFF">AGENT SKILL</text>
+
+  <text x="44" y="118" font-size="44" font-weight="bold" fill="#000000">research-figure</text>
+  <text x="44" y="158" font-size="18.5" fill="#1F2937">Publication-Grade ML/AI Figures, Complex Architectures</text>
+  <text x="44" y="183" font-size="18.5" fill="#1F2937">&amp; Zero-Vertical-Rule LaTeX Tables</text>
+
+  <!-- Crisp tag chips -->
+  <g font-size="12">
+    <rect x="44" y="205" width="128" height="26" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+    <text x="108" y="222" text-anchor="middle" fill="#000000">Scanning Test</text>
+
+    <rect x="182" y="205" width="166" height="26" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+    <text x="265" y="222" text-anchor="middle" fill="#000000">Kaiming He Visual Style</text>
+
+    <rect x="358" y="205" width="194" height="26" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+    <text x="455" y="222" text-anchor="middle" fill="#000000">Princeton zlab figure-guide</text>
+
+    <rect x="562" y="205" width="110" height="26" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+    <text x="617" y="222" text-anchor="middle" fill="#000000">Vector PDF</text>
+  </g>
+
+  <!-- Right mini visual cards (plot + diagram + zero-vertical-rule table) -->
+  <!-- Card 1: Clean landscape curve plot -->
+  <rect x="726" y="34" width="176" height="106" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+  <line x1="748" y1="118" x2="884" y2="118" stroke="#000000" stroke-width="1.1"/>
+  <line x1="748" y1="118" x2="748" y2="50" stroke="#000000" stroke-width="1.1"/>
+  <line x1="748" y1="96" x2="884" y2="96" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="3,3"/>
+  <line x1="748" y1="74" x2="884" y2="74" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="3,3"/>
+  <polyline points="752,108 776,91 802,79 830,68 858,61 880,57" fill="none" stroke="#1B76D2" stroke-width="2.1"/>
+  <polyline points="752,112 776,102 802,94 830,88 858,83 880,80" fill="none" stroke="#DC8969" stroke-width="2.0"/>
+  <circle cx="776" cy="91" r="3" fill="#1B76D2"/>
+  <circle cx="830" cy="68" r="3" fill="#1B76D2"/>
+  <circle cx="880" cy="57" r="3" fill="#1B76D2"/>
+  <rect x="773" y="99" width="6" height="6" fill="#DC8969"/>
+  <rect x="827" y="85" width="6" height="6" fill="#DC8969"/>
+  <rect x="877" y="77" width="6" height="6" fill="#DC8969"/>
+
+  <!-- Card 2: Crisp diagram block -->
+  <rect x="920" y="34" width="164" height="106" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+  <rect x="936" y="72" width="38" height="28" rx="2" fill="#EBF3FC" stroke="#000000" stroke-width="0.9"/>
+  <text x="955" y="90" text-anchor="middle" font-size="11" fill="#000000">x</text>
+  <line x1="974" y1="86" x2="994" y2="86" stroke="#000000" stroke-width="1.1"/>
+  <polygon points="998,86 991,82.5 991,89.5" fill="#000000"/>
+  <rect x="999" y="72" width="38" height="28" rx="2" fill="#483E8C" stroke="#000000" stroke-width="0.9"/>
+  <text x="1018" y="90" text-anchor="middle" font-size="11" fill="#FFFFFF">F(x)</text>
+  <line x1="1037" y1="86" x2="1051" y2="86" stroke="#000000" stroke-width="1.1"/>
+  <polygon points="1054,86 1048,82.5 1048,89.5" fill="#000000"/>
+  <circle cx="1062" cy="86" r="8" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+  <text x="1062" y="90" text-anchor="middle" font-size="12" fill="#000000">+</text>
+  <path d="M955 72 V54 H1062 V75" fill="none" stroke="#000000" stroke-width="1.05"/>
+  <polygon points="1062,78 1058.5,71 1065.5,71" fill="#000000"/>
+  <text x="1002" y="124" text-anchor="middle" font-size="10.5" fill="#334155">F(x) + x</text>
+
+  <!-- Card 3: Zero-vertical-rule table -->
+  <rect x="726" y="158" width="358" height="68" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+  <line x1="744" y1="176" x2="1066" y2="176" stroke="#000000" stroke-width="1.4"/>
+  <line x1="744" y1="196" x2="1066" y2="196" stroke="#000000" stroke-width="0.9"/>
+  <line x1="744" y1="214" x2="1066" y2="214" stroke="#000000" stroke-width="1.4"/>
+  <g font-size="10.5" fill="#000000">
+    <text x="748" y="190">Baseline</text>
+    <text x="900" y="190" text-anchor="middle">76.1</text>
+    <text x="975" y="190" text-anchor="middle">25.6</text>
+    <text x="1042" y="190" text-anchor="middle">4.1</text>
+    <text x="748" y="209">Ours</text>
+    <text x="900" y="209" text-anchor="middle" font-weight="bold">83.1</text>
+    <text x="975" y="209" text-anchor="middle">28.4</text>
+    <text x="1042" y="209" text-anchor="middle">4.5</text>
+  </g>
+</svg>
