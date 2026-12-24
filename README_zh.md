@@ -171,14 +171,27 @@
 </table>
 
 <details>
-<summary><b>内置 LaTeX 与 SVG 模板（6 套）</b></summary>
+<summary><b>内置 LaTeX、HTML 与 SVG 模板（8 套）</b></summary>
 
 - **[`templates/mae_comparison_table.tex`](./.agents/skills/research-figure/templates/mae_comparison_table.tex)** — MAE / zlab 单栏零竖线主对比表：`\tablestyle{4pt}{1.1}`、`\shline`、等宽居中 `x{w}` 列，仅加粗每列最优值。
 - **[`templates/ablation_subtable.tex`](./.agents/skills/research-figure/templates/ablation_subtable.tex)** — `booktabs` + `subcaption` + `colortbl` 紧凑 3 列消融矩阵与灰底默认行。
 - **[`templates/results_delta_table.tex`](./.agents/skills/research-figure/templates/results_delta_table.tex)** — 配色差值主结果表（浅蓝 `\poscell`、浅红 `\negcell`、灰色内联 95% CI、旋转分组表头、零竖线）。
 - **[`templates/algorithm_pytorch.tex`](./.agents/skills/research-figure/templates/algorithm_pytorch.tex)** — 约 15 行 PyTorch 伪代码，`\codehl{...}` 高亮核心 1–3 行。
-- **[`templates/conceptual_side_by_side.svg`](./.agents/skills/research-figure/templates/conceptual_side_by_side.svg)** — 可编辑并排范式对比矢量模板（含 `// stop-grad` 标记）。
+- **[`templates/conceptual_side_by_side.svg`](./.agents/skills/research-figure/templates/conceptual_side_by_side.svg)** — 严格符合 `figure-guide` 的并排范式对比模板（Arial、纯黑线条、Vero 浅底色块、零阴影）。
+- **[`templates/diagram_explorer.html`](./.agents/skills/research-figure/templates/diagram_explorer.html)** — 4 套风格并排对比 HTML/SVG 布局探索页（极简流、新旧对比、Vero 色块、DyT 深底白字），配合 `scripts/html_to_pdf.py` 直出矢量 PDF。
+- **[`templates/figure_layout_snippets.tex`](./.agents/skills/research-figure/templates/figure_layout_snippets.tex)** — LaTeX 版面代码片段（`\captionsetup{font=footnotesize}`、通栏 `figure*`、对称 `subfigure`、`wrapfigure` 与跨页四边闭合 `tcolorbox`）。
 - **[`templates/tikz_diagram.tex`](./.agents/skills/research-figure/templates/tikz_diagram.tex)** — 独立 LaTeX/TikZ 残差与 stop-grad 模块模板。
+
+</details>
+
+<details>
+<summary><b>规范手册与自动化审查脚本</b></summary>
+
+- **[`references/figure-guide-rules.md`](./.agents/skills/research-figure/references/figure-guide-rules.md)** — 完整 9 节 `figure-guide` 核心规范手册（CC BY 4.0）。
+- **`scripts/check_svg.py --figure-guide`** — 自动审查排版字号、无衬线字体、纯黑主色、投影、全大写与过度加粗。
+- **`scripts/check_latex_table.py`** — 自动审查三线表零竖线、`\arraystretch >= 1.0`、图注置下、仅加粗单列最优与小数位数一致。
+- **`scripts/html_to_pdf.py`** — 调用无头 Chrome/Edge 将 HTML/SVG 直出为**真矢量 PDF**（可选 `pdfcrop`）。
+- **`plot_zlab_template()`、`set_round_yticks()`、`validate_zlab_plot()`** — `scripts/kaiming_plot_kit.py` 新增的 `figure-guide` 绘图与审计原语。
 
 </details>
 

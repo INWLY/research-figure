@@ -36,10 +36,11 @@ Prefer position along a common axis for precise comparisons. Use bars from zero 
 
 ## Build from checked values
 
-- Import [kaiming_plot_kit.py](../scripts/kaiming_plot_kit.py) for Matplotlib:
-  - `apply_zlab_style()` — Arial/Helvetica, `#000000` pure-black spines/text, dashed `#b0b0b0` grid, crisp lines/markers, `pdf.fonttype=42`, tight cropping (`bbox_inches="tight"`).
+- **Default to `apply_zlab_style()` + `plot_zlab_template()`** (`Arial` / `Helvetica` sans-serif, `#000000` pure-black spines/text, dashed `#b0b0b0` grid, `ZLAB_COLORS = ["#1b76d2", "#dc8969", "#483e8c"]`, crisp lines/markers, `pdf.fonttype=42`, tight cropping `bbox_inches="tight"`).
+- **Round Y-axis ticks & automated check**: Call `set_round_yticks(ax)` (or pass explicit round `yticks=[...]`) and run `validate_zlab_plot(fig, ax, plot_kind="line")` to catch square/portrait aspect ratios, awkward auto ticks, serif defaults, or red–green colormaps.
+- **Secondary / opt-in presets**:
   - `apply_kaiming_style()` — minimal top/right-spine-free diagnostics with muted academic tokens.
-  - `apply_paper_serif_style()` — opt-in Times/STIX serif preset for math-heavy mechanism diagrams & Morandi suites.
+  - `apply_paper_serif_style()` — opt-in Times/STIX serif preset **only** for deliberately math-heavy mechanism diagrams & Morandi suites.
 - Key primitives: `plot_error_band`, `plot_ablation_delta` (diverging horizontal bars by default), `plot_pareto_frontier`, `plot_scaling_speedup`, `plot_grouped_bars_academic`, `plot_stacked_decomp`, `plot_distance_matrix`, `plot_radial_metric_bars`, `plot_dot_whisker_broken`, `plot_pca_biplot`, `plot_embedding_projection`, `plot_umap_manifold`, `plot_neural_geometry_3d`. Use `place_tail_labels` and `add_zoom_inset` sparingly. The `--all` gallery uses synthetic data and wide layouts.
 - Compute every annotation from the same arrays as the marks. State the reference in a ratio, the threshold, and whether costs are sampled or estimated. A move from 80% to 82% is +2 pp or +2.5% relative. Use `pp` for absolute percentage-point changes. Report uncertainty type, independent unit and `n`. Never infer an interval from a lone mean.
 - Check log costs are positive. A logit axis needs percentages and both interval endpoints strictly between 0 and 100. For boundary data use a linear view. Keep a continuous axis by default. If using `plot_dot_whisker_broken`, verify both ranges and mark the gap. Supply a noise floor only if measured.
@@ -62,11 +63,14 @@ Prefer position along a common axis for precise comparisons. Use bars from zero 
 ## Verify & export at delivery size
 
 1. **Always export plots and diagrams as vector PDF** (keep editable SVG source and PNG preview). Use `bbox_inches='tight'` in Matplotlib or `pdfcrop` (TeX Live) to strip dead whitespace so figures fill column width cleanly. Reserve raster JPG/PNG for photos and generated visual samples only.
-2. Screen the placed width using [check_svg.py](../scripts/check_svg.py) from this skill directory (`3.25 in` single column, `6.875 in` double column, or the actual venue width):
+2. Screen the placed width and `figure-guide` rules using [check_svg.py](../scripts/check_svg.py) and [check_latex_table.py](../scripts/check_latex_table.py) from this skill directory (`3.25 in` single column, `6.875 in` double column, or the actual venue width):
 
 ```sh
-python scripts/check_svg.py path/to/figure.svg --width 3.25 --min-pt 6.5
+python scripts/check_svg.py path/to/figure.svg --width 3.25 --caption-pt 8 --figure-guide
+python scripts/check_latex_table.py path/to/table.tex
 ```
+
+   For HTML/CSS diagrams, export directly to vector PDF with `python scripts/html_to_pdf.py diagram.html -o diagram.pdf` (never HTML → PNG → PDF).
 
 3. The checker returns nonzero on tiny text or no measurable text. It estimates explicit unscaled sizes only. Inspect the rendered PDF/PNG at 100% zoom with an image or PDF viewer. Check glyphs, contrast, line and symbol separation, overlaps, clipping and panel alignment. Increase type or reflow and render again.
 4. Trace a plotted value, interval, annotation and any emphasized exception back to their source. Label synthetic data on the artifact. Record unresolved checks when rendering or data are unavailable.

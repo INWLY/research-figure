@@ -95,7 +95,7 @@ def _hits(vertices, box, inset=.25):
 
 class Architecture(PaperCanvas):
     """Use a named graph for the flow and ordinary canvas marks inside a node."""
-    def __init__(self, width=495, height=320, *, serif=True):
+    def __init__(self, width=495, height=320, *, serif=False):
         fonts = paper_fonts()
         if serif:
             installed = {f.name for f in mpl.font_manager.fontManager.ttflist}

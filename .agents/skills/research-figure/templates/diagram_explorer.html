@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Diagram Layout Explorer (figure-guide 4-option workflow)</title>
+<style>
+  /* Pure academic sans-serif defaults from zlab figure-guide */
+  * { box-sizing: border-box; }
+  body {
+    margin: 24px;
+    background: #ffffff;
+    color: #000000;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  h1 { font-size: 16px; font-weight: normal; margin: 0 0 6px; }
+  p.lead { font-size: 12px; margin: 0 0 18px; color: #333333; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(340px, 1fr));
+    gap: 18px;
+  }
+  .option {
+    border: 1px solid #000000;
+    padding: 12px;
+    background: #ffffff;
+  }
+  .option-title {
+    font-size: 12px;
+    margin: 0 0 8px;
+    color: #000000;
+  }
+  svg { display: block; width: 100%; height: auto; }
+  @media print {
+    @page { size: landscape; margin: 0.25in; }
+    body { margin: 0; }
+    .lead, h1 { display: none; }
+    .grid { gap: 10px; }
+  }
+</style>
+</head>
+<body>
+<h1>4-option diagram layout explorer</h1>
+<p class="lead">Compare four clean academic styles side by side, pick the clearest option, and export the chosen SVG/panel directly to vector PDF via <code>python scripts/html_to_pdf.py</code> (never HTML &rarr; PNG &rarr; PDF).</p>
+
+<div class="grid">
+  <!-- Option 1: Minimal core mechanism (MoCo / simple figure-guide style) -->
+  <div class="option">
+    <div class="option-title">Option 1 — Minimal core flow (Arial, pure black, short arrows)</div>
+    <svg viewBox="0 0 420 132" font-family="Arial, Helvetica, sans-serif">
+      <defs>
+        <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
+        </marker>
+      </defs>
+      <rect x="8" y="46" width="76" height="36" fill="#fff" stroke="#000" stroke-width="1"/>
+      <text x="46" y="68" text-anchor="middle" font-size="13">input</text>
+      <rect x="116" y="18" width="84" height="36" fill="#dce9f6" stroke="#000" stroke-width="1"/>
+      <text x="158" y="40" text-anchor="middle" font-size="13">view 1</text>
+      <rect x="116" y="74" width="84" height="36" fill="#dce9f6" stroke="#000" stroke-width="1"/>
+      <text x="158" y="96" text-anchor="middle" font-size="13">view 2</text>
+      <rect x="232" y="18" width="84" height="36" fill="#ece6f6" stroke="#000" stroke-width="1"/>
+      <text x="274" y="40" text-anchor="middle" font-size="13">student</text>
+      <rect x="232" y="74" width="84" height="36" fill="#ece6f6" stroke="#000" stroke-width="1"/>
+      <text x="274" y="96" text-anchor="middle" font-size="13">teacher</text>
+      <rect x="344" y="18" width="68" height="92" fill="#f7e7d8" stroke="#000" stroke-width="1"/>
+      <text x="378" y="60" text-anchor="middle" font-size="13">match</text>
+      <text x="378" y="76" text-anchor="middle" font-size="13">outputs</text>
+      <line x1="84" y1="58" x2="114" y2="38" stroke="#000" stroke-width="1.1" marker-end="url(#a1)"/>
+      <line x1="84" y1="70" x2="114" y2="90" stroke="#000" stroke-width="1.1" marker-end="url(#a1)"/>
+      <line x1="200" y1="36" x2="230" y2="36" stroke="#000" stroke-width="1.1" marker-end="url(#a1)"/>
+      <line x1="200" y1="92" x2="230" y2="92" stroke="#000" stroke-width="1.1" marker-end="url(#a1)"/>
+      <line x1="316" y1="36" x2="342" y2="36" stroke="#000" stroke-width="1.1" marker-end="url(#a1)"/>
+      <line x1="316" y1="92" x2="342" y2="92" stroke="#000" stroke-width="1.1" marker-end="url(#a1)"/>
+      <line x1="274" y1="54" x2="274" y2="72" stroke="#000" stroke-width="1.1" stroke-dasharray="3,3" marker-end="url(#a1)"/>
+      <text x="282" y="67" font-size="11">EMA</text>
+    </svg>
+  </div>
+
+  <!-- Option 2: Side-by-side Old vs New with concrete numbers (Wanda style) -->
+  <div class="option">
+    <div class="option-title">Option 2 — Side-by-side old vs. new with concrete numbers</div>
+    <svg viewBox="0 0 420 132" font-family="Arial, Helvetica, sans-serif">
+      <defs>
+        <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
+        </marker>
+      </defs>
+      <text x="102" y="22" text-anchor="middle" font-size="12.5">previous method</text>
+      <rect x="20" y="34" width="164" height="54" fill="#f3f4f6" stroke="#000" stroke-width="1"/>
+      <text x="102" y="58" text-anchor="middle" font-size="12.5">retrain 300 epochs</text>
+      <text x="102" y="76" text-anchor="middle" font-size="12">76.1% acc.</text>
+
+      <line x1="190" y1="61" x2="226" y2="61" stroke="#000" stroke-width="1.2" marker-end="url(#a2)"/>
+
+      <text x="318" y="22" text-anchor="middle" font-size="12.5">proposed (<tspan font-weight="bold">ours</tspan>)</text>
+      <rect x="236" y="34" width="164" height="54" fill="#e6f0fb" stroke="#000" stroke-width="1"/>
+      <text x="318" y="58" text-anchor="middle" font-size="12.5">one-shot score</text>
+      <text x="318" y="76" text-anchor="middle" font-size="12">76.2% acc. (0 ep.)</text>
+
+      <text x="210" y="114" text-anchor="middle" font-size="11.5">Same accuracy without fine-tuning (replace with checked numbers).</text>
+    </svg>
+  </div>
+
+  <!-- Option 3: Vero style (colored background blocks, zero dividing lines) -->
+  <div class="option">
+    <div class="option-title">Option 3 — Vero style (soft background blocks, white gaps)</div>
+    <svg viewBox="0 0 420 132" font-family="Arial, Helvetica, sans-serif">
+      <defs>
+        <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
+        </marker>
+      </defs>
+      <rect x="8" y="10" width="126" height="112" rx="4" fill="#eef4fb"/>
+      <rect x="147" y="10" width="126" height="112" rx="4" fill="#f7f2ec"/>
+      <rect x="286" y="10" width="126" height="112" rx="4" fill="#eef5f0"/>
+      <text x="71" y="30" text-anchor="middle" font-size="12">encode</text>
+      <text x="210" y="30" text-anchor="middle" font-size="12">align</text>
+      <text x="349" y="30" text-anchor="middle" font-size="12">decode</text>
+      <rect x="26" y="48" width="90" height="44" fill="#fff" stroke="#000" stroke-width="1"/>
+      <text x="71" y="74" text-anchor="middle" font-size="12.5">backbone</text>
+      <rect x="165" y="48" width="90" height="44" fill="#fff" stroke="#000" stroke-width="1"/>
+      <text x="210" y="74" text-anchor="middle" font-size="12.5">gate</text>
+      <rect x="304" y="48" width="90" height="44" fill="#fff" stroke="#000" stroke-width="1"/>
+      <text x="349" y="74" text-anchor="middle" font-size="12.5">head</text>
+      <line x1="116" y1="70" x2="163" y2="70" stroke="#000" stroke-width="1.15" marker-end="url(#a3)"/>
+      <line x1="255" y1="70" x2="302" y2="70" stroke="#000" stroke-width="1.15" marker-end="url(#a3)"/>
+    </svg>
+  </div>
+
+  <!-- Option 4: DyT style (compact dark background + white text) -->
+  <div class="option">
+    <div class="option-title">Option 4 — DyT style (dark background + crisp white text)</div>
+    <svg viewBox="0 0 420 132" font-family="Arial, Helvetica, sans-serif">
+      <defs>
+        <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
+        </marker>
+      </defs>
+      <rect x="22" y="44" width="84" height="36" fill="#fff" stroke="#000" stroke-width="1"/>
+      <text x="64" y="66" text-anchor="middle" font-size="13">tokens x</text>
+      <rect x="136" y="40" width="68" height="44" fill="#18181b" stroke="#000" stroke-width="1"/>
+      <text x="170" y="66" text-anchor="middle" font-size="13" fill="#fff">tanh(αx)</text>
+      <rect x="234" y="44" width="66" height="36" fill="#dce9f6" stroke="#000" stroke-width="1"/>
+      <text x="267" y="66" text-anchor="middle" font-size="13">attn</text>
+      <rect x="330" y="44" width="68" height="36" fill="#fff" stroke="#000" stroke-width="1"/>
+      <text x="364" y="66" text-anchor="middle" font-size="13">output y</text>
+      <line x1="106" y1="62" x2="134" y2="62" stroke="#000" stroke-width="1.15" marker-end="url(#a4)"/>
+      <line x1="204" y1="62" x2="232" y2="62" stroke="#000" stroke-width="1.15" marker-end="url(#a4)"/>
+      <line x1="300" y1="62" x2="328" y2="62" stroke="#000" stroke-width="1.15" marker-end="url(#a4)"/>
+      <path d="M120,62 L120,102 L314,102 L314,64" fill="none" stroke="#000" stroke-width="1.1" marker-end="url(#a4)"/>
+      <text x="217" y="96" text-anchor="middle" font-size="11">residual</text>
+    </svg>
+  </div>
+</div>
+</body>
+</html>

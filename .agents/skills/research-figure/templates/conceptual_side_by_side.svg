@@ -1,167 +1,86 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Archetype 2: Kaiming-Style Side-by-Side Conceptual Diagram Template
-  Design Tokens: Aligned with scripts/kaiming_plot_kit.py (PALETTE) — research-figure skill
-    - Primary Highlight (Ours): #C44E52 (Crimson)
-    - Primary Baseline:         #2B6CB0 (Academic Blue)
-    - Neutral / Detached:       #718096 (Slate Gray)
-    - Text & Spines:            #2D3748 (Charcoal)
-    - Subtle Fill / Divider:    #F7FAFC / #CBD5E0 / #EBEBEB
-  Rules:
-    - Identical block geometry across competing paradigms for instant comparison.
-    - Solid arrows = forward + backprop; dashed slate arrows + "//" = forward only (stop-grad / detached).
-    - Zero decorative shadows, glossy gradients, or clip-art.
+  Clean Academic Side-by-Side Comparison Template (figure-guide compliant)
+  Standards:
+    - Arial / Helvetica sans-serif throughout, sized near caption (~8-9 pt at 6.875 in width)
+    - Pure black (#000000) ink, thin black borders (1 px), thin borderless sharp black arrows
+    - Vero-style light colored background zones separated by white space (no gray dividing lines)
+    - Zero drop shadows, zero ALL-CAPS labels, no pervasive bolding
+    - Verify with check_svg.py (width=6.875, caption-pt=8, figure-guide mode)
 -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 272" width="760" height="272"
-     font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 216" width="690" height="216"
+     font-family="Arial, Helvetica, sans-serif">
   <defs>
-    <!-- Arrowheads -->
-    <marker id="arrow-charcoal" viewBox="0 0 10 10" refX="8" refY="5"
-            markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2D3748"/>
-    </marker>
-    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5"
-            markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2B6CB0"/>
-    </marker>
-    <marker id="arrow-crimson" viewBox="0 0 10 10" refX="8" refY="5"
-            markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#C44E52"/>
-    </marker>
-    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5"
-            markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#718096"/>
+    <marker id="arr-blk" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#000000"/>
     </marker>
   </defs>
 
-  <!-- Clean white background -->
-  <rect x="0" y="0" width="760" height="272" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="690" height="216" fill="#FFFFFF"/>
 
-  <!-- Subtle vertical divider between paradigms -->
-  <line x1="380" y1="16" x2="380" y2="228" stroke="#CBD5E0" stroke-width="1" stroke-dasharray="4,4"/>
+  <!-- Vero-style soft background zones separated by clean white gap (no gray divider) -->
+  <rect x="12" y="12" width="324" height="192" rx="6" fill="#F5F7FA"/>
+  <rect x="354" y="12" width="324" height="192" rx="6" fill="#F4F8F6"/>
 
-  <!-- ======================================================================= -->
-  <!-- PANEL (a): Prior / Coupled Baseline Paradigm (cx = 190)                 -->
-  <!-- ======================================================================= -->
-  <g id="panel-prior">
-    <text x="190" y="26" text-anchor="middle" font-size="12" font-weight="bold" fill="#2D3748">
-      (a) Prior Coupled Paradigm
-    </text>
+  <!-- ==================== (a) Coupled baseline ==================== -->
+  <text x="174" y="34" text-anchor="middle" font-size="13.5" fill="#000000">(a) Coupled baseline</text>
 
-    <!-- Objective Box -->
-    <rect x="134" y="42" width="112" height="28" rx="4" fill="#EBEBEB" stroke="#2D3748" stroke-width="1.2"/>
-    <text x="190" y="60" text-anchor="middle" font-size="11" font-weight="bold" fill="#2D3748">
-      Loss <tspan font-style="italic">L</tspan>(<tspan font-style="italic">q</tspan>, <tspan font-style="italic">k</tspan>)
-    </text>
+  <!-- Loss box -->
+  <rect x="116" y="50" width="116" height="30" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+  <text x="174" y="69.5" text-anchor="middle" font-size="12.5" fill="#000000">loss L(q, k)</text>
 
-    <!-- Left Branch Encoder (backprop) -->
-    <rect x="34" y="104" width="90" height="36" rx="4" fill="#EBF4FF" stroke="#2B6CB0" stroke-width="1.4"/>
-    <text x="79" y="126" text-anchor="middle" font-size="11" font-weight="bold" fill="#2B6CB0">Encoder A</text>
+  <!-- Encoders -->
+  <rect x="32" y="106" width="96" height="32" fill="#DCE9F6" stroke="#000000" stroke-width="1"/>
+  <text x="80" y="126.5" text-anchor="middle" font-size="12.5" fill="#000000">encoder A</text>
 
-    <!-- Right Branch Encoder (coupled backprop) -->
-    <rect x="256" y="104" width="90" height="36" rx="4" fill="#EBF4FF" stroke="#2B6CB0" stroke-width="1.4"/>
-    <text x="301" y="126" text-anchor="middle" font-size="11" font-weight="bold" fill="#2B6CB0">Encoder B</text>
+  <rect x="220" y="106" width="96" height="32" fill="#DCE9F6" stroke="#000000" stroke-width="1"/>
+  <text x="268" y="126.5" text-anchor="middle" font-size="12.5" fill="#000000">encoder B</text>
 
-    <!-- Input block -->
-    <rect x="34" y="166" width="90" height="30" rx="4" fill="#F7FAFC" stroke="#2D3748" stroke-width="1.2"/>
-    <text x="79" y="185" text-anchor="middle" font-size="11" fill="#2D3748">
-      Input <tspan font-style="italic">x</tspan><tspan dy="2.5" font-size="8">q</tspan>
-    </text>
+  <!-- Inputs -->
+  <rect x="32" y="160" width="96" height="28" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+  <text x="80" y="178.5" text-anchor="middle" font-size="12" fill="#000000">view 1</text>
 
-    <!-- Coupled Reference Input -->
-    <rect x="256" y="166" width="90" height="30" rx="4" fill="#F7FAFC" stroke="#2D3748" stroke-width="1.2"/>
-    <text x="301" y="185" text-anchor="middle" font-size="11" fill="#2D3748">Batch Keys</text>
+  <rect x="220" y="160" width="96" height="28" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+  <text x="268" y="178.5" text-anchor="middle" font-size="12" fill="#000000">batch keys</text>
 
-    <!-- Forward + backprop arrows (solid) -->
-    <line x1="79" y1="166" x2="79" y2="142" stroke="#2D3748" stroke-width="1.4" marker-end="url(#arrow-charcoal)"/>
-    <line x1="301" y1="166" x2="301" y2="142" stroke="#2D3748" stroke-width="1.4" marker-end="url(#arrow-charcoal)"/>
-    <path d="M 79 104 L 79 56 L 132 56" fill="none" stroke="#2B6CB0" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
-    <path d="M 301 104 L 301 56 L 248 56" fill="none" stroke="#2B6CB0" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <!-- Short pure-black borderless sharp arrows -->
+  <line x1="80" y1="160" x2="80" y2="140" stroke="#000000" stroke-width="1.15" marker-end="url(#arr-blk)"/>
+  <line x1="268" y1="160" x2="268" y2="140" stroke="#000000" stroke-width="1.15" marker-end="url(#arr-blk)"/>
+  <path d="M 80 106 L 80 65 L 114 65" fill="none" stroke="#000000" stroke-width="1.15" marker-end="url(#arr-blk)"/>
+  <path d="M 268 106 L 268 65 L 234 65" fill="none" stroke="#000000" stroke-width="1.15" marker-end="url(#arr-blk)"/>
 
-    <!-- Concise structural annotation -->
-    <text x="190" y="214" text-anchor="middle" font-size="10" fill="#718096">
-      Coupled size &amp; backprop (memory-bound)
-    </text>
-  </g>
+  <text x="174" y="126" text-anchor="middle" font-size="11.5" fill="#000000">joint grad.</text>
 
-  <!-- ======================================================================= -->
-  <!-- PANEL (b): Proposed Decoupled / Minimal Paradigm (Ours, cx = 570)       -->
-  <!--   Dataflow: Keys x_k -> Momentum f_k -> Queue (K) -> Loss               -->
-  <!-- ======================================================================= -->
-  <g id="panel-ours">
-    <text x="570" y="26" text-anchor="middle" font-size="12" font-weight="bold" fill="#C44E52">
-      (b) Proposed Minimal Design (Ours)
-    </text>
+  <!-- ==================== (b) Decoupled target (ours) ==================== -->
+  <text x="516" y="34" text-anchor="middle" font-size="13.5" fill="#000000">(b) Decoupled target (<tspan font-weight="bold">ours</tspan>)</text>
 
-    <!-- Objective Box -->
-    <rect x="514" y="42" width="112" height="28" rx="4" fill="#EBEBEB" stroke="#2D3748" stroke-width="1.2"/>
-    <text x="570" y="60" text-anchor="middle" font-size="11" font-weight="bold" fill="#2D3748">
-      Loss <tspan font-style="italic">L</tspan>(<tspan font-style="italic">q</tspan>, <tspan font-style="italic">k</tspan>)
-    </text>
+  <!-- Loss box -->
+  <rect x="458" y="50" width="116" height="30" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+  <text x="516" y="69.5" text-anchor="middle" font-size="12.5" fill="#000000">loss L(q, k)</text>
 
-    <!-- Decoupled Queue / Buffer (fed by Momentum f_k, read by Loss) -->
-    <rect x="646" y="44" width="70" height="24" rx="4" fill="#EBEBEB" stroke="#718096" stroke-width="1.2"/>
-    <text x="681" y="60" text-anchor="middle" font-size="10.5" fill="#2D3748">Queue (<tspan font-style="italic">K</tspan>)</text>
+  <!-- Student & momentum teacher (DyT dark accent option on predictor) -->
+  <rect x="374" y="106" width="96" height="32" fill="#DCE9F6" stroke="#000000" stroke-width="1"/>
+  <text x="422" y="126.5" text-anchor="middle" font-size="12.5" fill="#000000">student</text>
 
-    <!-- Active Encoder (Ours) -->
-    <rect x="414" y="104" width="90" height="36" rx="4" fill="#FDF2F2" stroke="#C44E52" stroke-width="1.6"/>
-    <text x="459" y="126" text-anchor="middle" font-size="11" font-weight="bold" fill="#C44E52">
-      Encoder <tspan font-style="italic">f</tspan><tspan dy="2.5" font-size="8">q</tspan>
-    </text>
+  <rect x="562" y="106" width="96" height="32" fill="#F6E6D8" stroke="#000000" stroke-width="1"/>
+  <text x="610" y="126.5" text-anchor="middle" font-size="12.5" fill="#000000">teacher</text>
 
-    <!-- Momentum / Detached Branch -->
-    <rect x="636" y="104" width="90" height="36" rx="4" fill="#F7FAFC" stroke="#718096" stroke-width="1.4" stroke-dasharray="4,2"/>
-    <text x="681" y="126" text-anchor="middle" font-size="11" font-weight="bold" fill="#718096">
-      Momentum <tspan font-style="italic">f</tspan><tspan dy="2.5" font-size="8">k</tspan>
-    </text>
+  <!-- Inputs -->
+  <rect x="374" y="160" width="96" height="28" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+  <text x="422" y="178.5" text-anchor="middle" font-size="12" fill="#000000">view 1</text>
 
-    <!-- Input block (query) -->
-    <rect x="414" y="166" width="90" height="30" rx="4" fill="#F7FAFC" stroke="#2D3748" stroke-width="1.2"/>
-    <text x="459" y="185" text-anchor="middle" font-size="11" fill="#2D3748">
-      Input <tspan font-style="italic">x</tspan><tspan dy="2.5" font-size="8">q</tspan>
-    </text>
+  <rect x="562" y="160" width="96" height="28" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+  <text x="610" y="178.5" text-anchor="middle" font-size="12" fill="#000000">view 2</text>
 
-    <!-- Keys input block -->
-    <rect x="636" y="166" width="90" height="30" rx="4" fill="#F7FAFC" stroke="#2D3748" stroke-width="1.2"/>
-    <text x="681" y="185" text-anchor="middle" font-size="11" fill="#2D3748">
-      Keys <tspan font-style="italic">x</tspan><tspan dy="2.5" font-size="8">k</tspan>
-    </text>
+  <!-- Short pure-black borderless sharp arrows (dashed = stop-grad / EMA) -->
+  <line x1="422" y1="160" x2="422" y2="140" stroke="#000000" stroke-width="1.15" marker-end="url(#arr-blk)"/>
+  <line x1="610" y1="160" x2="610" y2="140" stroke="#000000" stroke-width="1.15" marker-end="url(#arr-blk)"/>
+  <path d="M 422 106 L 422 65 L 456 65" fill="none" stroke="#000000" stroke-width="1.15" marker-end="url(#arr-blk)"/>
+  <path d="M 610 106 L 610 65 L 576 65" fill="none" stroke="#000000" stroke-width="1.15" stroke-dasharray="4,3" marker-end="url(#arr-blk)"/>
 
-    <!-- Forward + backprop branch (solid) -->
-    <line x1="459" y1="166" x2="459" y2="142" stroke="#2D3748" stroke-width="1.4" marker-end="url(#arrow-charcoal)"/>
-    <path d="M 459 104 L 459 56 L 512 56" fill="none" stroke="#C44E52" stroke-width="1.8" marker-end="url(#arrow-crimson)"/>
-
-    <!-- Forward-only detached branch: Keys x_k -> Momentum f_k -> Queue (K) -> Loss -->
-    <line x1="681" y1="166" x2="681" y2="142" stroke="#718096" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrow-slate)"/>
-    <line x1="681" y1="104" x2="681" y2="70" stroke="#718096" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-slate)"/>
-    <line x1="646" y1="56" x2="628" y2="56" stroke="#718096" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-slate)"/>
-
-    <!-- Stop-grad symbol "//" on detached branch (with white mask) -->
-    <rect x="672" y="80" width="18" height="14" fill="#FFFFFF"/>
-    <text x="681" y="91" text-anchor="middle" font-size="11" font-weight="bold" fill="#718096">//</text>
-
-    <!-- Slow momentum update arrow (dashed slate) -->
-    <line x1="506" y1="122" x2="634" y2="122" stroke="#718096" stroke-width="1.3" stroke-dasharray="3,3" marker-end="url(#arrow-slate)"/>
-    <text x="570" y="117" text-anchor="middle" font-size="9.5" fill="#718096">momentum</text>
-
-    <!-- Concise structural annotation -->
-    <text x="570" y="214" text-anchor="middle" font-size="10" fill="#C44E52" font-weight="bold">
-      Decoupled size &amp; consistency (stop-grad)
-    </text>
-  </g>
-
-  <!-- ======================================================================= -->
-  <!-- Minimalist Reading Key (Bottom Strip)                                   -->
-  <!-- ======================================================================= -->
-  <g id="legend-strip">
-    <line x1="24" y1="236" x2="736" y2="236" stroke="#EBEBEB" stroke-width="1"/>
-
-    <line x1="150" y1="254" x2="190" y2="254" stroke="#2D3748" stroke-width="1.6" marker-end="url(#arrow-charcoal)"/>
-    <text x="198" y="258" font-size="10" fill="#2D3748">Forward + backprop</text>
-
-    <line x1="385" y1="254" x2="432" y2="254" stroke="#718096" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-slate)"/>
-    <rect x="400" y="247" width="16" height="14" fill="#FFFFFF"/>
-    <text x="408" y="258" text-anchor="middle" font-size="10" font-weight="bold" fill="#718096">//</text>
-    <text x="440" y="258" font-size="10" fill="#718096">Forward only (stop-grad / detached)</text>
-  </g>
+  <!-- EMA update arrow -->
+  <line x1="470" y1="122" x2="560" y2="122" stroke="#000000" stroke-width="1.1" stroke-dasharray="4,3" marker-end="url(#arr-blk)"/>
+  <text x="515" y="116" text-anchor="middle" font-size="11.5" fill="#000000">EMA</text>
+  <text x="606" y="59" text-anchor="middle" font-size="11" fill="#000000">stop-grad</text>
 </svg>

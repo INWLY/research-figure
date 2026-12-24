@@ -171,14 +171,27 @@ A roof changes while the entire scene gets brighter. At a fixed threshold, direc
 </table>
 
 <details>
-<summary><b>Built-in LaTeX &amp; SVG Templates (6 templates)</b></summary>
+<summary><b>Built-in LaTeX, HTML &amp; SVG Templates (8 templates)</b></summary>
 
 - **[`templates/mae_comparison_table.tex`](./.agents/skills/research-figure/templates/mae_comparison_table.tex)** — MAE / zlab single-column zero-vertical-rule comparison table using `\tablestyle{4pt}{1.1}`, `\shline`, equal-width `x{w}` columns, and bold best-in-column only.
 - **[`templates/ablation_subtable.tex`](./.agents/skills/research-figure/templates/ablation_subtable.tex)** — `booktabs` + `subcaption` + `colortbl` compact 3-column ablation grid with gray default anchor rows.
 - **[`templates/results_delta_table.tex`](./.agents/skills/research-figure/templates/results_delta_table.tex)** — Color-coded delta table (`\poscell` blue, `\negcell` rose, muted inline 95% CI, rotated group headers, zero vertical lines).
 - **[`templates/algorithm_pytorch.tex`](./.agents/skills/research-figure/templates/algorithm_pytorch.tex)** — ~15-line PyTorch pseudocode with right-aligned comments and `\codehl{...}` highlighting for 1–3 pivotal lines.
-- **[`templates/conceptual_side_by_side.svg`](./.agents/skills/research-figure/templates/conceptual_side_by_side.svg)** — Editable side-by-side paradigm comparison SVG with `//` stop-grad arrows.
+- **[`templates/conceptual_side_by_side.svg`](./.agents/skills/research-figure/templates/conceptual_side_by_side.svg)** — `figure-guide` compliant side-by-side paradigm comparison SVG (Arial, pure black ink, Vero background blocks, zero drop shadows).
+- **[`templates/diagram_explorer.html`](./.agents/skills/research-figure/templates/diagram_explorer.html)** — 4-option side-by-side HTML/SVG layout explorer (Minimal, Old-vs-New, Vero, DyT) ready for Chrome vector Print-to-PDF (`scripts/html_to_pdf.py`).
+- **[`templates/figure_layout_snippets.tex`](./.agents/skills/research-figure/templates/figure_layout_snippets.tex)** — LaTeX layout snippets for `\captionsetup{font=footnotesize}`, full-width `figure*`, symmetric `subfigure` pairs, `wrapfigure`, and closed 4-sided `tcolorbox` prompt boxes.
 - **[`templates/tikz_diagram.tex`](./.agents/skills/research-figure/templates/tikz_diagram.tex)** — Standalone LaTeX/TikZ residual + stop-grad block diagram.
+
+</details>
+
+<details>
+<summary><b>Canonical Reference &amp; Automated Audit Scripts</b></summary>
+
+- **[`references/figure-guide-rules.md`](./.agents/skills/research-figure/references/figure-guide-rules.md)** — Complete 9-section rulebook adapted from `zlab-princeton-internal/figure-guide` (CC BY 4.0).
+- **`scripts/check_svg.py --figure-guide`** — Screens placed font sizes, sans-serif font family, pure-black ink, drop shadows, ALL-CAPS, and pervasive bolding.
+- **`scripts/check_latex_table.py`** — Lints LaTeX tables for zero `|`, `\arraystretch >= 1.0`, caption below tabular, selective bolding, and consistent decimals.
+- **`scripts/html_to_pdf.py`** — Exports HTML/SVG diagrams directly to **vector PDF** via headless Chrome/Edge (+ optional `pdfcrop`).
+- **`plot_zlab_template()`, `set_round_yticks()`, `validate_zlab_plot()`** — First-class `figure-guide` plotting helpers in `scripts/kaiming_plot_kit.py`.
 
 </details>
 

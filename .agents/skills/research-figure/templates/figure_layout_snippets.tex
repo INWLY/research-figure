@@ -1,0 +1,75 @@
+% =============================================================================
+% Figure & Table Layout Snippets — Zhuang Liu Lab figure-guide (CC BY 4.0)
+% Covers: captions below & smaller, full-width hero figures, symmetric pairs,
+% wrapfigure, 4-sided closed prompt boxes across page breaks, and pdfcrop tips.
+% =============================================================================
+
+% 1) Preamble: captions below figures/tables and smaller than body text
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{wrapfig}
+\usepackage[most]{tcolorbox}
+\captionsetup{font=footnotesize,position=bottom}
+\captionsetup[figure]{skip=5pt}
+\captionsetup[table]{skip=5pt}
+
+% 2) Full-width hero figure (one row conveys one concept)
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/overview.pdf}
+  \caption{\textbf{[Main takeaway sentence].} Define marks, colors, and key
+  experimental settings so the figure passes the Scanning Test without body text.}
+  \label{fig:overview}
+\end{figure*}
+
+% 3) Symmetric side-by-side secondary figures (centered gap, aligned titles/captions)
+\begin{figure*}[t]
+  \centering
+  \begin{subfigure}[t]{0.47\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/ablation_a.pdf}
+    \caption{Effect of [factor A] on [metric].}
+    \label{fig:ablation_a}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.47\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/ablation_b.pdf}
+    \caption{Effect of [factor B] on [metric].}
+    \label{fig:ablation_b}
+  \end{subfigure}
+  \caption{\textbf{[Combined takeaway].} Keep both subfigures structurally
+  matched (both titled or neither) with equal caption line counts.}
+  \label{fig:ablations}
+\end{figure*}
+
+% 4) Narrow figure embedded beside prose (use instead of forcing an empty row)
+\begin{wrapfigure}{r}{0.44\linewidth}
+  \vspace{-8pt}
+  \centering
+  \includegraphics[width=\linewidth]{figures/compact_plot.pdf}
+  \caption{\textbf{[Takeaway].} Compact single-topic view.}
+  \label{fig:compact}
+  \vspace{-10pt}
+\end{wrapfigure}
+
+% 5) Prompt / text box that stays closed on all 4 sides even across page breaks
+\begin{tcolorbox}[
+  breakable,
+  enhanced,
+  colback=white,
+  colframe=black,
+  boxrule=0.6pt,
+  arc=2pt,
+  left=6pt, right=6pt, top=5pt, bottom=5pt,
+  pad at break=4pt,
+  borderline south={0.6pt}{0pt}{black}
+]
+Prompt or excerpt text goes here; each broken page fragment stays closed on all four sides.
+\end{tcolorbox}
+
+% 6) Export & Overleaf workflow notes:
+%    - Crop vector PDFs:   pdfcrop figures/raw.pdf figures/cropped.pdf
+%    - HTML -> vector PDF: python scripts/html_to_pdf.py diagram.html -o figures/diagram.pdf
+%    - Sync Overleaf automatically via Dropbox to avoid repeated manual uploads.

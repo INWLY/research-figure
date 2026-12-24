@@ -1,6 +1,6 @@
 # Drawing complex architectures & clean diagrams
 
-Read this when drawing a method overview or a diagram with several paths, stages, scales, training updates or a nontrivial internal operation. Follow [paper figures](paper-figures.md) for manuscript integration. Use [architecture.py](../scripts/architecture.py) with [paper_canvas.py](../scripts/paper_canvas.py) for named components and visual checks. Adapt the topology to the actual research.
+Read this when drawing a method overview or a diagram with several paths, stages, scales, training updates or a nontrivial internal operation. Follow [figure-guide-rules.md](figure-guide-rules.md) for canonical ink/font/anti-AI-slop rules and [paper figures](paper-figures.md) for manuscript integration. Use [architecture.py](../scripts/architecture.py) (which now defaults to Arial/Helvetica sans-serif; pass `serif=True` only when deliberately equation-heavy) with [paper_canvas.py](../scripts/paper_canvas.py) for named components and visual checks. Adapt the topology to the actual research.
 
 ## Core diagram craft (clarity over completeness)
 
@@ -65,7 +65,7 @@ c.save("figures/residual")
 - Use `region` for backgrounds, `layer` for operators, `merge` for junctions, `chips` for tokens, `planes` for channel stacks and `spark` with common limits for traces. Register an occupied composite once with `register(name, box, ...)`. The audit checks named parts, not unregistered decoration.
 - Put project-specific facts such as frozen modules and weight sharing in `c.model` and in the diagram. Call `c.require(("g1", "stage2", "feedback"))` for a required directed edge and kind. When all producers are known, compare each consumer's incoming edges with the exact set from the method.
 - Export PDF, SVG, PNG and a JSON inventory of named nodes and connections with `save`. Inspect the JSON against the forward pass. Checks reject overlapping components, centerlines through other registered components or labels, merges with fewer than two operands and unlike declared shapes at `+` or `⊙`. Show any necessary broadcast, projection or resizing. The inventory describes the drawing. It cannot infer the actual network or guarantee every arrowhead and crossing is clear.
-- Supply `placed_width=3.25` to `save` if the drawing will be placed at 3.25 inches instead of its native width. It runs [check_svg.py](../scripts/check_svg.py) on typeset text, including math subscripts. For a 6.5 pt floor, a math label with a first-level subscript often needs 9.5–10 pt at final size. Inspect skipped text, the PDF and the manuscript at actual size.
+- Supply `placed_width=3.25` to `save` if the drawing will be placed at 3.25 inches instead of its native width. It runs [check_svg.py](../scripts/check_svg.py) on typeset text, including math subscripts. For full `figure-guide` screening (sans-serif, pure-black ink, no ALL-CAPS/bold/shadow slop), run `python scripts/check_svg.py figure.svg --width 3.25 --caption-pt 8 --figure-guide`. For a 6.5 pt floor, a math label with a first-level subscript often needs 9.5–10 pt at final size. Inspect skipped text, the PDF and the manuscript at actual size.
 
 ## Executable layouts
 

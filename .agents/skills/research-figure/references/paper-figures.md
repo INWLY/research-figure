@@ -1,6 +1,6 @@
 # Drawing figures while writing
 
-> **The Scanning Test:** A reader should grasp the paper's core claims and conclusions just by scanning the key figures, tables, and captions—at most glancing at captions, ideally without reading body text.
+> **The Scanning Test:** A reader should grasp the paper's core claims and conclusions just by scanning the key figures, tables, and captions—at most glancing at captions, ideally without reading body text. See [figure-guide-rules.md](figure-guide-rules.md) for the complete canonical checklist.
 
 ## Find the material first
 
@@ -42,8 +42,8 @@ Use the actual model's geometry. An image has spatial extent, a token sequence h
 
 Create a project-specific script using this skill's `scripts/` directory on the Python import path. Inspect a render of the closest layout before adapting it.
 
-- **Code-first vector workflows**: Python (Matplotlib / SVG) and **HTML/CSS → Chrome Print-to-PDF** are preferred over PowerPoint/Keynote for iterative precision. Keep source files next to the PDF. **Never** convert HTML → PNG → PDF (it rasterizes text and blurs on zoom).
-- **Explore 3–4 layouts at once**: For conceptual diagrams, try generating 3–4 layout candidates side by side on one HTML page, pick the clearest composition, and then polish it—faster and cleaner than endlessly tweaking one draft.
+- **Code-first vector workflows**: Python (Matplotlib / SVG) and **HTML/CSS → Chrome Print-to-PDF** are preferred over PowerPoint/Keynote for iterative precision. Keep source files next to the PDF. Use `scripts/html_to_pdf.py` to produce true vector PDFs (+ optional `pdfcrop`). **Never** convert HTML → PNG → PDF (it rasterizes text and blurs on zoom).
+- **Explore 3–4 layouts at once**: Start from [diagram_explorer.html](../templates/diagram_explorer.html) to compare 3–4 layout candidates side by side on one HTML page (minimal core flow, old-vs-new, Vero soft bg, DyT dark bg), pick the clearest composition, and then polish it.
 - **Avoid text-to-image AI for diagrams**: Diffusion/image models struggle with exact arrows, alignments, labels, and equations; draw structure programmatically and reserve image generators only for isolated organic illustrations or photos when needed.
 
 ```sh
@@ -65,7 +65,7 @@ uv run --with matplotlib --with numpy scripts/paper_example.py --outdir previews
 - **Full width for key figures.** One row should convey one concept. Do not squeeze a hero figure next to an unrelated ablation just to save space; make a companion subfigure or let it span the width.
 - **Proximity**: Place figures/tables within **half a page** of their first text reference (early framing Figs. 1–2 may sit ahead). Reference **every** figure and table at least once in the body text.
 - **Secondary figures**: Less critical ablations or side analyses can share a row (two per row). Use `wrapfigure` only when a single narrow visual naturally embeds alongside prose.
-- **Symmetry for side-by-side figures**: Keep the gap centered on the page—do not let wide y-axis ticks push the pair rightward. Visually align the vertical center of gravity (titles, labels, plot boxes), keep structural symmetry (both titled or neither), and match caption first lines and line counts.
+- **Symmetry for side-by-side figures**: Keep the gap centered on the page—do not let wide y-axis ticks push the pair rightward. Visually align the vertical center of gravity (titles, labels, plot boxes), keep structural symmetry (both titled or neither), and match caption first lines and line counts. Ready-to-use LaTeX snippets live in [figure_layout_snippets.tex](../templates/figure_layout_snippets.tex).
 - **Variety & rhythm**: Mix line plots, bars, heatmaps, qualitative samples, diagrams, and varied table sizes naturally. **Interleave figures and tables** throughout the paper rather than clustering them all on separate pages. Avoid two consecutive pages with no figure or table (and keep even one text-only page rare).
 
 ## Build and integrate

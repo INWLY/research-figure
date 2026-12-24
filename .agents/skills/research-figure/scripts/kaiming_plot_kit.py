@@ -45,6 +45,9 @@ __all__ = [
     "GRID_ALPHA",
     "apply_kaiming_style",
     "apply_zlab_style",
+    "set_round_yticks",
+    "plot_zlab_template",
+    "validate_zlab_plot",
     "apply_paper_serif_style",
     "get_sequential_cmap",
     "get_diverging_cmap",
@@ -3146,6 +3149,150 @@ def plot_exp_pca_neural_geometry_demo(save_stem: Optional[Path] = None) -> plt.F
     if save_stem is not None:
         save_figure(fig, save_stem)
     return fig
+
+
+def set_round_yticks(
+    ax: plt.Axes,
+    values: Optional[Sequence[float]] = None,
+    step: Optional[float] = None,
+) -> List[float]:
+    """Set explicit clean round Y-axis ticks (following zlab figure-guide).
+
+    If ``values`` is provided, use those exact ticks. Otherwise compute nice
+    ``1 / 2 / 5 × 10^k`` ticks covering the current Y limits.
+    """
+    if values is not None:
+        ticks = [float(v) for v in values]
+        ax.set_yticks(ticks)
+        return ticks
+    y0, y1 = ax.get_ylim()
+    lo, hi = (y0, y1) if y0 <= y1 else (y1, y0)
+    span = max(hi - lo, 1e-9)
+    if step is None:
+        raw = span / 5.0
+        exp = np.floor(np.log10(raw))
+        frac = raw / (10.0 ** exp)
+        if frac <= 1.2:
+            nice = 1.0
+        elif frac <= 2.4:
+            nice = 2.0
+        elif frac <= 5.5:
+            nice = 5.0
+        else:
+            nice = 10.0
+        step = nice * (10.0 ** exp)
+    if step <= 0 or not np.isfinite(step):
+        raise ValueError("Tick step must be positive and finite")
+    start = np.floor(lo / step) * step
+    stop = np.ceil(hi / step) * step
+    ticks_arr = np.arange(start, stop + 0.5 * step, step)
+    ticks = [round(float(t), 10) for t in ticks_arr]
+    ax.set_yticks(ticks)
+    return ticks
+
+
+def plot_zlab_template(
+    ax: plt.Axes,
+    x: Sequence[object],
+    series: Sequence[Dict[str, object]],
+    *,
+    xlabel: str = "",
+    ylabel: str = "",
+    title: Optional[str] = None,
+    yticks: Optional[Sequence[float]] = None,
+    colors: Optional[Sequence[str]] = None,
+    markers: Optional[Sequence[str]] = None,
+    legend_loc: str = "lower right",
+) -> plt.Axes:
+    """Render a line plot matching Zhuang Liu Lab's figure-guide Fig. 8 / Wanda template.
+
+    Each item in ``series`` is a dict with ``name`` and ``y`` (plus optional
+    ``color``, ``marker``, ``ls``, ``lw``, ``ms``).
+    """
+    if not series:
+        raise ValueError("Provide at least one series to plot")
+    palette = list(colors) if colors is not None else ZLAB_COLORS
+    default_markers = list(markers) if markers is not None else ["^", "v", "o", "s", "D"]
+    x_list = list(x)
+    pos = np.arange(len(x_list), dtype=float)
+    for i, item in enumerate(series):
+        y = np.asarray(item["y"], dtype=float)
+        if len(y) != len(x_list):
+            raise ValueError(f"Series {item.get('name', i)!r} length {len(y)} != x length {len(x_list)}")
+        color = str(item.get("color", palette[i % len(palette)]))
+        marker = str(item.get("marker", default_markers[i % len(default_markers)]))
+        ls = str(item.get("ls", "-"))
+        lw = float(item.get("lw", 2.2))
+        ms = float(item.get("ms", 6.0))
+        label = str(item.get("name", f"Series {i + 1}"))
+        ax.plot(pos, y, linestyle=ls, marker=marker, color=color, linewidth=lw, markersize=ms, label=label)
+    ax.set_xticks(pos, [str(v) for v in x_list])
+    if yticks is not None:
+        set_round_yticks(ax, yticks)
+    else:
+        set_round_yticks(ax)
+    ax.tick_params(labelsize=8.0)
+    if xlabel:
+        ax.set_xlabel(xlabel, fontsize=9.0)
+    if ylabel:
+        ax.set_ylabel(ylabel, fontsize=9.0)
+    if title:
+        ax.set_title(title, fontsize=9.5)
+    ax.grid(True, linestyle="--", linewidth=0.6, color="#b0b0b0")
+    ax.legend(loc=legend_loc, fontsize=8.0, fancybox=True, framealpha=1.0, edgecolor="#d0d0d0")
+    return ax
+
+
+def validate_zlab_plot(
+    fig: plt.Figure,
+    ax: plt.Axes,
+    *,
+    plot_kind: str = "line",
+) -> List[str]:
+    """Audit a Matplotlib figure/axes against key figure-guide rules.
+
+    Returns a list of human-readable issues (empty list means clean).
+    """
+    issues: List[str] = []
+    # 1) Aspect ratio for line/scatter plots should be landscape (wider than tall)
+    if plot_kind in ("line", "scatter"):
+        bbox = ax.get_position()
+        fw, fh = fig.get_size_inches()
+        aw, ah = bbox.width * fw, bbox.height * fh
+        if aw <= ah * 1.02:
+            issues.append(
+                f"Aspect ratio {aw:.2f}x{ah:.2f} in is not landscape; line/scatter plots should be wider than tall."
+            )
+    # 2) Check Y-axis tick roundness (reject awkward decimals like 30.3, 71.1, 96.9)
+    yticks = [float(t) for t in ax.get_yticks()]
+    if len(yticks) >= 3:
+        diffs = np.diff(np.sort(yticks))
+        if np.all(diffs > 0):
+            step = float(np.median(diffs))
+            exp = np.floor(np.log10(step))
+            mant = step / (10.0 ** exp)
+            # Clean steps have mantissa close to 1, 2, 2.5, 5, or 10
+            clean_mantissas = (1.0, 2.0, 2.5, 5.0, 10.0)
+            if min(abs(mant - cm) for cm in clean_mantissas) > 0.12:
+                issues.append(
+                    f"Y-axis ticks {yticks} use non-round step ~{step:.4g}; set clean round ticks via set_round_yticks()."
+                )
+    # 3) Sans-serif font check
+    fam = mpl.rcParams.get("font.family", ["sans-serif"])
+    fam_str = " ".join(fam) if isinstance(fam, (list, tuple)) else str(fam)
+    if "serif" in fam_str.lower() and "sans" not in fam_str.lower():
+        issues.append(
+            f"Matplotlib font.family is {fam_str!r}; figure-guide defaults to Arial/Helvetica sans-serif."
+        )
+    # 4) Avoid red-green colormaps in heatmaps/images/collections
+    forbidden = {"rdylgn", "rdylgn_r", "piyg", "piyg_r", "prgn", "prgn_r"}
+    for artist in list(ax.images) + list(ax.collections):
+        cmap = getattr(artist, "get_cmap", lambda: None)()
+        if cmap is not None and getattr(cmap, "name", "").lower() in forbidden:
+            issues.append(
+                f"Colormap {cmap.name!r} is red-green; use blue-orange or perceptually uniform ramps instead."
+            )
+    return issues
 
 
 def main() -> None:
