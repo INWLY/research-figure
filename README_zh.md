@@ -5,7 +5,7 @@
 <p>
   <a href="./README.md">English</a> · <b>简体中文</b>
   · <a href="#快速安装与使用">快速开始</a>
-  · <a href="https://github.com/INWLY/researcher-taste-skill">配套技能：researcher-taste</a>
+  · <a href="https://github.com/INWLY/researcher-taste">配套技能：researcher-taste</a>
   · <a href="./LICENSE">MIT</a>
 </p>
 
@@ -15,7 +15,7 @@
 
 本技能融合了 **何恺明（Kaiming He）的视觉克制美学** 与 **Princeton University · Zhuang Liu Lab 的 [`figure-guide`](https://github.com/zlab-princeton-internal/figure-guide)**（CC BY 4.0）。
 
-> **需要问题发现、对照实验设计、CSV/JSONL 数据审计或论文写作？** 请搭配使用配套仓库 **[`INWLY/researcher-taste-skill`](https://github.com/INWLY/researcher-taste-skill)** — 两个 Skill 既可独立安装使用，也可在写论文时自动协同。
+> **需要问题发现、对照实验设计、CSV/JSONL 数据审计或论文写作？** 请搭配使用配套仓库 **[`INWLY/researcher-taste`](https://github.com/INWLY/researcher-taste)** — 两个 Skill 既可独立安装使用，也可在写论文时自动协同。
 
 ---
 
@@ -277,7 +277,7 @@ research-figure/
 
 - 视觉克制美学与经典图表范式灵感来自 **何恺明（Kaiming He）** 代表作（ResNet、GroupNorm、MoCo、MAE）。
 - 字体、架构图、绘图、表格、图注、版面与导出规范部分融合自 **Princeton University · Zhuang Liu Lab**：[`zlab-princeton-internal/figure-guide`](https://github.com/zlab-princeton-internal/figure-guide)（CC BY 4.0）。
-- 配套问题发现、数据审计与论文写作技能：[`INWLY/researcher-taste-skill`](https://github.com/INWLY/researcher-taste-skill)。
+- 配套问题发现、数据审计与论文写作技能：[`INWLY/researcher-taste`](https://github.com/INWLY/researcher-taste)。
 
 ## 开源协议
 

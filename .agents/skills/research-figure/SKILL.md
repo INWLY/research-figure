@@ -27,7 +27,7 @@ Read only the guide relevant to the current deliverable:
 | Simple core method figures & complex multi-stream / multiscale / feedback architectures | [Complex architectures](references/complex-architecture.md) | `architecture.py`, `layered_grounding.py`, `temporal_pyramid.py`, `paper_arch_kit.py`, `kaiming_diagram_kit.py`, `tikz_diagram.tex` |
 | Scientific plots, PCA/t-SNE/UMAP/3D geometry, LaTeX tables, pseudocode & print checks | [Visuals and tables](references/visuals-and-tables.md) | `kaiming_plot_kit.py`, `check_svg.py`, `mae_comparison_table.tex`, `ablation_subtable.tex`, `results_delta_table.tex`, `algorithm_pytorch.tex` |
 
-When raw CSV/JSONL experimental logs need unit checks, deduplication, or paired statistics before plotting, use the companion [**`researcher-taste`**](https://github.com/INWLY/researcher-taste-skill) skill (`references/data-analysis.md` and `scripts/paired_runs.py`). When drafting a full paper or section, pair this skill with [**`researcher-taste`**](https://github.com/INWLY/researcher-taste-skill) so prose, equations, tables, and figures stay synchronized.
+When raw CSV/JSONL experimental logs need unit checks, deduplication, or paired statistics before plotting, use the companion [**`researcher-taste`**](https://github.com/INWLY/researcher-taste) skill (`references/data-analysis.md` and `scripts/paired_runs.py`). When drafting a full paper or section, pair this skill with [**`researcher-taste`**](https://github.com/INWLY/researcher-taste) so prose, equations, tables, and figures stay synchronized.
 
 ## Non-negotiable standards
 

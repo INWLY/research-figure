@@ -5,7 +5,7 @@
 <p>
   <b>English</b> · <a href="./README_zh.md">简体中文</a>
   · <a href="#quick-start">Quick start</a>
-  · <a href="https://github.com/INWLY/researcher-taste-skill">Companion: researcher-taste</a>
+  · <a href="https://github.com/INWLY/researcher-taste">Companion: researcher-taste</a>
   · <a href="./LICENSE">MIT</a>
 </p>
 
@@ -15,7 +15,7 @@
 
 It synthesizes **Kaiming He's visual restraint** with **Zhuang Liu Lab @ Princeton's [`figure-guide`](https://github.com/zlab-princeton-internal/figure-guide)** (CC BY 4.0).
 
-> **Looking for problem discovery, controlled experiments, CSV/JSONL data audits, or paper writing?** Use our companion skill **[`INWLY/researcher-taste-skill`](https://github.com/INWLY/researcher-taste-skill)** — both skills work independently or cooperate automatically when drafting an illustrated paper.
+> **Looking for problem discovery, controlled experiments, CSV/JSONL data audits, or paper writing?** Use our companion skill **[`INWLY/researcher-taste`](https://github.com/INWLY/researcher-taste)** — both skills work independently or cooperate automatically when drafting an illustrated paper.
 
 ---
 
@@ -277,7 +277,7 @@ research-figure/
 
 - Visual restraint and table/plot archetypes inspired by **Kaiming He**'s landmark papers (ResNet, GroupNorm, MoCo, MAE).
 - Typography, diagram, plot, table, caption, layout, and export standards adapted in part from **Zhuang Liu Lab @ Princeton University**: [`zlab-princeton-internal/figure-guide`](https://github.com/zlab-princeton-internal/figure-guide) (CC BY 4.0).
-- Companion research & writing skill: [`INWLY/researcher-taste-skill`](https://github.com/INWLY/researcher-taste-skill).
+- Companion research & writing skill: [`INWLY/researcher-taste`](https://github.com/INWLY/researcher-taste).
 
 ## License
 
