@@ -180,7 +180,7 @@ A roof changes while the entire scene gets brighter. At a fixed threshold, direc
 <details>
 <summary><b>Canonical Reference &amp; Automated Audit Scripts</b></summary>
 
-- **[`references/figure-guide-rules.md`](./.agents/skills/research-figure/references/figure-guide-rules.md)** — Complete 9-section rulebook adapted from `zlab-princeton-internal/figure-guide` (CC BY 4.0).
+- **Consolidated Reference Guides** — 4 focused, zero-duplication manuals (`paper-layout.md`, `plots.md`, `diagrams.md`, `tables-and-code.md`) adapted from `zlab-princeton-internal/figure-guide` (CC BY 4.0).
 - **`scripts/check_svg.py --figure-guide`** — Screens placed font sizes, sans-serif font family, pure-black ink, drop shadows, ALL-CAPS, and pervasive bolding.
 - **`scripts/check_latex_table.py`** — Lints LaTeX tables for zero `|`, `\arraystretch >= 1.0`, caption below tabular, selective bolding, and consistent decimals.
 - **`scripts/html_to_pdf.py`** — Exports HTML/SVG diagrams directly to **vector PDF** via headless Chrome/Edge (+ optional `pdfcrop`).
@@ -253,11 +253,12 @@ research-figure/
 │   ├── test_paper.py
 │   └── test_layout.py
 └── .agents/skills/research-figure/          # Installable Agent Skill package
-    ├── SKILL.md                             # Scanning Test & routing entry point
+    ├── SKILL.md                             # Slim Scanning Test & routing entry point
     ├── references/
-    │   ├── paper-figures.md                 # Composition, captions, layout & rhythm
-    │   ├── complex-architecture.md          # Clean diagrams, anti-AI-HTML-slop & routing
-    │   └── visuals-and-tables.md            # Arial/zlab/Kaiming/Morandi plot & table rules
+    │   ├── paper-layout.md                  # Planning, captions, symmetry & integration
+    │   ├── plots.md                         # Matplotlib plots, presets & visual audits
+    │   ├── diagrams.md                      # Clean diagrams, anti-AI-slop & architectures
+    │   └── tables-and-code.md               # Zero-vertical-rule tables & PyTorch code
     ├── scripts/
     │   ├── architecture.py
     │   ├── check_svg.py

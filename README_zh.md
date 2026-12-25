@@ -180,7 +180,7 @@
 <details>
 <summary><b>规范手册与自动化审查脚本</b></summary>
 
-- **[`references/figure-guide-rules.md`](./.agents/skills/research-figure/references/figure-guide-rules.md)** — 完整 9 节 `figure-guide` 核心规范手册（CC BY 4.0）。
+- **零重复精简规范手册** — 4 份职责单一的按需手册（`paper-layout.md`、`plots.md`、`diagrams.md`、`tables-and-code.md`），融合 `zlab-princeton-internal/figure-guide`（CC BY 4.0）。
 - **`scripts/check_svg.py --figure-guide`** — 自动审查排版字号、无衬线字体、纯黑主色、投影、全大写与过度加粗。
 - **`scripts/check_latex_table.py`** — 自动审查三线表零竖线、`\arraystretch >= 1.0`、图注置下、仅加粗单列最优与小数位数一致。
 - **`scripts/html_to_pdf.py`** — 调用无头 Chrome/Edge 将 HTML/SVG 直出为**真矢量 PDF**（可选 `pdfcrop`）。
@@ -253,11 +253,12 @@ research-figure/
 │   ├── test_paper.py
 │   └── test_layout.py
 └── .agents/skills/research-figure/          # 可直接安装的 Agent Skill 本体
-    ├── SKILL.md                             # 扫读检验与路由入口
+    ├── SKILL.md                             # 精简扫读检验与路由入口
     ├── references/
-    │   ├── paper-figures.md                 # 论文配图、图注排版、版面节奏与布局探索
-    │   ├── complex-architecture.md          # 极简/复杂模型图与反 AI-HTML 规范
-    │   └── visuals-and-tables.md            # Arial/zlab/Kaiming/Morandi 绘图与制表规范
+    │   ├── paper-layout.md                  # 论文配图规划、图注、对称排版与集成
+    │   ├── plots.md                         # Matplotlib 绘图规范、预设与视觉审计
+    │   ├── diagrams.md                      # 极简/复杂模型图与反 AI-HTML 规范
+    │   └── tables-and-code.md               # 零竖线三线表与 PyTorch 伪代码
     ├── scripts/
     │   ├── architecture.py
     │   ├── check_svg.py
