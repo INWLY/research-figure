@@ -22,7 +22,8 @@ import numpy as np
 from check_svg import measure
 from paper_canvas import PaperCanvas, Box, paper_fonts, BLUE
 
-INK = "#24273A"
+INK = "#111827"
+BORDER = "#1F2937"
 GRAY = "#505569"
 SKY = "#4573A1"
 MOSS = "#507C48"
@@ -31,6 +32,14 @@ PINK = "#AC516D"
 OCHRE = "#A96C1E"
 JADE = "#1A7978"
 PEACH = "#B45236"
+# LoopMax / TikZ flat-matte paper design tokens
+STEEL = "#6E8DB4"
+STEEL_LIGHT = "#ACC1D6"
+STEEL_PALE = "#DAE3EC"
+SAND = "#EFE1C6"
+SAGE_TINT = "#E6F3DF"
+BURGUNDY = "#8B1E29"
+SLATE_EDGE = "#1F2937"
 
 
 def frozen(c, x, y, color=BLUE):
@@ -118,12 +127,13 @@ class Architecture(PaperCanvas):
         return self.box(x, y, w, h, blend(color, tint), edge=blend(color, .76) if dashed else "none",
                         radius=radius, lw=.73, ls=(0, (3, 2.4)) if dashed else "-", z=.2)
 
-    def _tile(self, x, y, w, h, color, *, depth=True, radius=2.4, tint=.25, lw=.55):
-        """Vector surfaces stay editable, including the low-contrast lower bevel."""
+    def _tile(self, x, y, w, h, color, *, depth=False, radius=2.4, tint=.22, lw=.72, edge=None):
+        """Flat matte TikZ vector tile by default (zero fake bevel shadows)."""
         if depth:
             self.box(x+.65, y+1.15, w, h, blend(color, .17), radius=radius, z=1.5)
             self.box(x, y+.7, w, h, blend(color, .49), radius=radius, z=1.6)
-        return self.box(x, y, w, h, blend(color, tint), edge=blend(color, .79),
+        ec = edge if edge is not None else (blend(color, .79) if depth else SLATE_EDGE)
+        return self.box(x, y, w, h, blend(color, tint), edge=ec,
                         radius=radius, lw=lw, z=2)
 
     def register(self, key, box, role="state", label="", shape=()):
@@ -134,8 +144,8 @@ class Architecture(PaperCanvas):
         self.parts[key] = Part(box, role, label, tuple(shape))
         return box
 
-    def layer(self, key, x, y, w, h, text, color, *, shape=(), size=8.5, depth=True,
-              tint=.23, italic=False, radius=2.4, bold=True):
+    def layer(self, key, x, y, w, h, text, color, *, shape=(), size=8.5, depth=False,
+              tint=.23, italic=False, radius=2.4, bold=False):
         b = self._tile(x, y, w, h, color, depth=depth, tint=tint, radius=radius)
         self.label(*b.center, text, size, bold=bold, style="italic" if italic else "normal",
                    limit=w-2.5)
@@ -150,7 +160,7 @@ class Architecture(PaperCanvas):
         self.ax.add_patch(Circle((x, y), 1.45, facecolor=color, edgecolor="none", zorder=6))
         return self.register(key, Box(x-1, y-1, 2, 2), "branch", "", shape)
 
-    def chips(self, x, y, width, height, colors, *, gap=1.5, depth=True):
+    def chips(self, x, y, width, height, colors, *, gap=1.5, depth=False):
         """An ordered strip with colored rims. Reuse hues for token provenance."""
         b = self.bounds(x, y, width, height)
         if not len(colors) or gap < 0:

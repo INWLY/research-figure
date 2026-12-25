@@ -31,14 +31,26 @@ Read only the guide relevant to the current task:
 
 For raw CSV/JSONL auditing or paired statistics prior to plotting, use the companion [**`research-taste`**](https://github.com/INWLY/research-taste) skill (`paired_runs.py`).
 
-## 2. Three-Step Workflow
+## 2. Archetype → Engine & Preset Routing
 
-1. **Plan at print size** — Lock placed width (`3.25 in` / `6.875 in`), pick `ZLAB_COLORS` (`#1b76d2`, `#dc8969`, `#483e8c`), keep Fig. 1 simple (full pipeline goes later/appendix), and show concrete data/samples (plus compact PyTorch code if helpful).
-2. **Explore & build with `figure-guide` defaults** —
+Pick the exact reusable engine instead of ad-hoc plotting scripts:
+
+| Deliverable | Engine & Default Preset | Key Primitives / Templates |
+|---|---|---|
+| **Multi-panel empirical plots** (convergence, Pareto scaling, ablations, distance matrices, t-SNE/UMAP) | `kaiming_plot_kit.py` + **`apply_loopmax_style()`** | `plot_error_band()` + `add_zoom_inset(connector_style="dotted")`, `plot_pareto_frontier(hollow_markers=True)` + `annotate_compute_savings()`, `plot_ablation_delta(row_bands=True)`, `plot_distance_matrix(divider_style="solid")`, `plot_embedding_projection()` / `plot_umap_manifold()` (borderless micro-dots + high-res KDE) |
+| **Single-panel Wanda/zlab line or bar plots** | `kaiming_plot_kit.py` + **`apply_zlab_style()`** | `plot_zlab_template()`, `set_round_yticks()`, `ZLAB_COLORS` |
+| **Conceptual method Fig. 1 & side-by-side comparison** | `diagram_explorer.html` → `html_to_pdf.py` | Compare 3–4 layouts side by side, then export **vector PDF** (or flat matte TikZ SVG checked with `check_svg.py --figure-guide`) |
+| **Complex multi-stream / multiscale / feedback architectures** | `architecture.py` (default Arial, flat matte `depth=False`, `bold=False`) | LoopMax tokens `STEEL`/`STEEL_LIGHT`/`STEEL_PALE`/`SAND`/`SAGE_TINT`/`BURGUNDY`, `layered_grounding.py`, `temporal_pyramid.py`; or `paper_arch_kit.py` (`LOOPMAX_BOX_STYLES` + `apply_loopmax_arch_style()`) |
+| **Publication tables & pseudocode** | LaTeX templates + `check_latex_table.py` | `mae_comparison_table.tex`, `ablation_subtable.tex`, `results_delta_table.tex`, `algorithm_pytorch.tex` |
+
+## 3. Three-Step Closed-Loop Workflow
+
+1. **Plan at print size** — Lock placed width (`3.25 in` / `6.875 in`), pick `LOOPMAX_PALETTE` (multi-panel Nature/LoopMax editorial) or `ZLAB_COLORS` (`#1b76d2`, `#dc8969`, `#483e8c`), keep Fig. 1 simple (full pipeline goes later/appendix), and show concrete data/samples (plus compact PyTorch code if helpful).
+2. **Explore & build from reusable primitives** —
    - For conceptual diagrams, compare **3–4 options side by side** using [diagram_explorer.html](templates/diagram_explorer.html), then export the chosen layout directly to **vector PDF** with `scripts/html_to_pdf.py` (never HTML → PNG → PDF).
-   - For plots, call `apply_zlab_style()` + `plot_zlab_template()` + `set_round_yticks()` in `scripts/kaiming_plot_kit.py` (landscape ratio, Arial, round Y-ticks, `#b0b0b0` dashed grid, sharp bars, blue–orange heatmaps).
+   - For plots, call `apply_loopmax_style()` (multi-panel) or `apply_zlab_style()` + `plot_zlab_template()` + `set_round_yticks()` (single-panel) in `scripts/kaiming_plot_kit.py`.
    - For tables, start from [mae_comparison_table.tex](templates/mae_comparison_table.tex) (zero vertical lines, `\tablestyle`, `\shline`, `x{w}`, bold best value per column only).
-3. **Run the Automated Audit Gate & Inspect at 100% Zoom** —
+3. **Run the Mandatory Automated Audit & Visual Self-Critique Gate** —
 
 ```sh
 # 1) Screen SVG font sizes, sans-serif font, pure-black ink & anti-AI-HTML-slop
@@ -51,9 +63,16 @@ python scripts/check_latex_table.py path/to/table.tex
 python scripts/html_to_pdf.py diagram.html -o diagram.pdf
 ```
 
-In Python, call `validate_zlab_plot(fig, ax, plot_kind="line")` on Matplotlib charts. Finally, inspect the rendered PDF/PNG at **100% zoom** for overlaps, clipping, caption alignment, and readability. Never fabricate measurements, error bars, or heatmaps; label synthetic illustrations explicitly.
+In Python, call `validate_zlab_plot(fig, ax, plot_kind="line")` on Matplotlib charts (now flags portrait aspect ratios, awkward non-round Y-ticks, serif defaults, red–green colormaps, `< 6.5 pt` text runs, and dense marble-ring scatter dots). **Always render a 300 DPI PNG preview and visually inspect it at 100% zoom** against this anti-toy-plot checklist:
+- Zero label, arrow, tick, or colorbar collisions / clipping.
+- No dense white-bordered marble-ring scatter dots (`edgecolors="none"` + high-res KDE glow instead).
+- No TV-static uniform random heatmaps (use real or hierarchically structured correlation matrices).
+- No fake drop shadows, 3D bevels, SaaS gray rounded cards, or pervasive bolding / ALL-CAPS micro-labels.
+- Readable typography (`≥ 8–9 pt` at print width) and balanced margins. Fix and re-render before delivering.
 
-## 3. Non-Negotiable Defaults (Summary)
+Never fabricate measurements, error bars, or heatmaps; label synthetic illustrations explicitly.
+
+## 4. Non-Negotiable Defaults (Summary)
 
 - **Sans-serif first**: **Arial / Helvetica** by default (`apply_zlab_style()`, `Architecture(..., serif=False)`). Opt into serif (`apply_paper_serif_style()`, `paper_arch_kit.py`) only when equation-heavy content deliberately calls for it.
 - **Caption-matched sizes**: Match ticks, legends, titles, and diagram text to caption size (`~8–9 pt` at print width).

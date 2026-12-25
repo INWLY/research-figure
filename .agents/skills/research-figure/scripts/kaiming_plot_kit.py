@@ -40,11 +40,15 @@ __all__ = [
     "PALETTE",
     "SERIES_COLORS",
     "ZLAB_COLORS",
+    "LOOPMAX_PALETTE",
+    "LOOPMAX_CLUSTER_COLORS",
+    "LOOPMAX_SEQ_RAMP",
     "COL_WIDTH_SINGLE",
     "COL_WIDTH_DOUBLE",
     "GRID_ALPHA",
     "apply_kaiming_style",
     "apply_zlab_style",
+    "apply_loopmax_style",
     "set_round_yticks",
     "plot_zlab_template",
     "validate_zlab_plot",
@@ -55,6 +59,7 @@ __all__ = [
     "direct_label",
     "place_tail_labels",
     "annotate_gap",
+    "annotate_compute_savings",
     "mark_default_point",
     "add_panel_label",
     "add_shared_legend",
@@ -130,6 +135,44 @@ ZLAB_COLORS: List[str] = [
     "#1b76d2",  # Crisp academic blue
     "#dc8969",  # Warm coral / terracotta
     "#483e8c",  # Deep indigo
+]
+
+# LoopMax / Nature Editorial flat-matte design tokens (Single Source of Truth)
+LOOPMAX_PALETTE: Dict[str, str] = {
+    "burgundy": "#8B1E29",
+    "steel_dark": "#2B4C7E",
+    "steel": "#4E79A7",
+    "steel_mid": "#6E8DB4",
+    "steel_light": "#ACC1D6",
+    "steel_pale": "#DAE3EC",
+    "sage": "#4E8A6B",
+    "sage_tint": "#E6F3DF",
+    "rose": "#B84A52",
+    "sand": "#D9A756",
+    "sand_tint": "#EFE1C6",
+    "plum": "#7D679E",
+    "slate": "#64748B",
+    "ink": "#111827",
+    "spine": "#1F2937",
+    "grid": "#CBD5E1",
+    "row_band": "#F5F7FA",
+}
+
+LOOPMAX_CLUSTER_COLORS: List[str] = [
+    "#2B4C7E",
+    "#8B1E29",
+    "#4E8A6B",
+    "#D9A756",
+    "#7D679E",
+    "#5B8FA8",
+]
+
+LOOPMAX_SEQ_RAMP: List[str] = [
+    "#F8FAFC",
+    "#DCE6F2",
+    "#9BB5D2",
+    "#5B7FA6",
+    "#243F63",
 ]
 
 COL_WIDTH_SINGLE = 3.25   # inches (CVPR/ICCV/ECCV/NeurIPS single column)
@@ -245,6 +288,28 @@ def apply_zlab_style(base_font_size: float = 8.5) -> None:
     })
 
 
+def apply_loopmax_style(base_font_size: float = 8.0) -> None:
+    """Configure Matplotlib rcParams for LoopMax / Nature editorial sans-serif figures."""
+    apply_zlab_style(base_font_size=base_font_size)
+    mpl.rcParams.update({
+        "axes.edgecolor": LOOPMAX_PALETTE["spine"],
+        "axes.labelcolor": LOOPMAX_PALETTE["ink"],
+        "xtick.color": LOOPMAX_PALETTE["ink"],
+        "ytick.color": LOOPMAX_PALETTE["ink"],
+        "axes.linewidth": 0.85,
+        "grid.color": LOOPMAX_PALETTE["grid"],
+        "grid.linestyle": "--",
+        "grid.linewidth": 0.55,
+        "grid.alpha": 0.80,
+        "axes.grid": False,
+        "savefig.dpi": 300,
+        "savefig.bbox": "tight",
+        "savefig.pad_inches": 0.06,
+        "pdf.fonttype": 42,
+        "svg.fonttype": "none",
+    })
+
+
 def apply_paper_serif_style(base_font_size: float = 8.0) -> None:
     """Configure Matplotlib serif + STIX math print typography."""
     mpl.rcParams.update({
@@ -293,11 +358,11 @@ def apply_paper_serif_style(base_font_size: float = 8.0) -> None:
     })
 
 
-def get_sequential_cmap(name: str = "kaiming_seq") -> LinearSegmentedColormap:
-    """Muted academic sequential colormap (light mist -> deep navy)."""
+def get_sequential_cmap(name: str = "loopmax_seq") -> LinearSegmentedColormap:
+    """Muted LoopMax/Nature sequential colormap (light mist -> deep steel navy)."""
     return LinearSegmentedColormap.from_list(
         name,
-        ["#F7FAFC", "#BEE3F8", "#63B3ED", "#2B6CB0", "#1A365D"],
+        LOOPMAX_SEQ_RAMP,
         N=256,
     )
 
@@ -619,19 +684,35 @@ def add_zoom_inset(
     loc1: int = 3,
     loc2: int = 4,
     border_color: Optional[str] = None,
+    connector_style: str = "dotted",
 ) -> plt.Axes:
     """Add a clean magnifying inset zooming into a tight convergence region."""
-    bcol = border_color or PALETTE["slate"]
+    bcol = border_color or "#64748B"
     axins = ax.inset_axes(list(bounds))
     axins.set_facecolor("#FFFFFF")
     axins.set_xlim(*xlim)
     axins.set_ylim(*ylim)
-    axins.tick_params(labelsize=mpl.rcParams["font.size"] - 1.8, length=2.0, width=0.6, pad=1.5)
+    axins.tick_params(labelsize=mpl.rcParams["font.size"] - 1.6, length=2.2, width=0.55, pad=1.8)
     for sp in axins.spines.values():
-        sp.set_edgecolor(bcol)
-        sp.set_linewidth(0.7)
-    axins.grid(True, axis="y", color=PALETTE["grid"], ls="--", lw=0.45, alpha=0.55)
-    mark_inset(ax, axins, loc1=loc1, loc2=loc2, fc="none", ec=bcol, lw=0.6, ls=":")
+        sp.set_edgecolor("#475569")
+        sp.set_linewidth(0.75)
+    axins.grid(True, axis="y", color=LOOPMAX_PALETTE["grid"], ls=":", lw=0.45, alpha=0.75)
+    if connector_style == "dotted":
+        ax.add_patch(
+            Rectangle(
+                (xlim[0], ylim[0]), xlim[1] - xlim[0], ylim[1] - ylim[0],
+                fill=False, edgecolor=bcol, linewidth=0.7, linestyle=":", zorder=5,
+            )
+        )
+        for (x1, y1), (x2, y2) in [((xlim[0], ylim[0]), (0, 1)), ((xlim[1], ylim[0]), (1, 1))]:
+            con = ConnectionPatch(
+                xyA=(x1, y1), coordsA=ax.transData,
+                xyB=(x2, y2), coordsB=axins.transAxes,
+                color="#94A3B8", linewidth=0.65, linestyle=":", zorder=4,
+            )
+            ax.add_artist(con)
+    else:
+        mark_inset(ax, axins, loc1=loc1, loc2=loc2, fc="none", ec=bcol, lw=0.6, ls=":")
     return axins
 
 
@@ -683,6 +764,56 @@ def plot_error_band(
     return line
 
 
+def annotate_compute_savings(
+    ax: plt.Axes,
+    x_ours: Sequence[float],
+    y_ours: Sequence[float],
+    x_peer: Sequence[float],
+    y_peer: Sequence[float],
+    *,
+    target_y: Optional[float] = None,
+    color: str = "#8B1E29",
+    metric_name: str = "FLOPs",
+    x_log: bool = True,
+    dy: float = -0.56,
+    fontsize: float = 6.5,
+) -> float:
+    """Draw a data-computed horizontal compute-savings arrow between two scaling curves."""
+    xo = _vector(x_ours, "x_ours")
+    yo = _vector(y_ours, "y_ours", len(xo))
+    xp = _vector(x_peer, "x_peer")
+    yp = _vector(y_peer, "y_peer", len(xp))
+    if x_log and (np.any(xo <= 0) or np.any(xp <= 0)):
+        raise ValueError("Log costs must be positive")
+    order_o = np.argsort(yo)
+    order_p = np.argsort(yp)
+    yo_s, xo_s = yo[order_o], xo[order_o]
+    yp_s, xp_s = yp[order_p], xp[order_p]
+    yt = float(yp_s[-1]) if target_y is None else float(target_y)
+    if x_log:
+        x_ours_t = float(10.0 ** np.interp(yt, yo_s, np.log10(xo_s)))
+        x_peer_t = float(10.0 ** np.interp(yt, yp_s, np.log10(xp_s)))
+        xm = float(np.sqrt(x_ours_t * x_peer_t))
+    else:
+        x_ours_t = float(np.interp(yt, yo_s, xo_s))
+        x_peer_t = float(np.interp(yt, yp_s, xp_s))
+        xm = 0.5 * (x_ours_t + x_peer_t)
+    ratio = x_peer_t / x_ours_t
+    ax.annotate(
+        "", xy=(x_peer_t, yt), xytext=(x_ours_t, yt),
+        arrowprops=dict(arrowstyle="<->,head_width=0.22,head_length=0.35", color=color, lw=1.05, shrinkA=2, shrinkB=4),
+        zorder=5,
+    )
+    t = ax.text(
+        xm, yt + dy,
+        f"{ratio:.1f}× less {metric_name} at {yt:.1f}%",
+        ha="center", va="top" if dy < 0 else "bottom",
+        fontsize=fontsize, fontweight="bold", color=color, zorder=6,
+    )
+    t.set_path_effects(_text_halo(2.2, "white"))
+    return ratio
+
+
 def plot_pareto_frontier(
     ax: plt.Axes,
     families: Sequence[Dict[str, Any]],
@@ -690,6 +821,7 @@ def plot_pareto_frontier(
     ylabel: str = "Top-1 Accuracy (%)",
     x_log: bool = True,
     show_pareto: bool = True,
+    hollow_markers: bool = True,
 ) -> None:
     """Plot scaling / compute-vs-accuracy Pareto curves across multiple model families.
 
@@ -726,18 +858,26 @@ def plot_pareto_frontier(
         ls = fam.get("ls", "-" if highlight else "--")
         sizes = fam.get("sizes", None)
 
-        ax.plot(xs, ys, color=color, lw=lw, ls=ls, zorder=4 if highlight else 2, alpha=0.95)
-        ms = 56 if highlight else 36
-        ax.scatter(
-            xs, ys, s=ms, color=color, marker=marker,
-            edgecolor="white", linewidth=0.8, zorder=5 if highlight else 3,
-        )
+        if hollow_markers:
+            ax.plot(
+                xs, ys, color=color, lw=lw, ls=ls,
+                marker=marker, ms=5.8 if highlight else 5.2,
+                mfc="#FFFFFF", mec=color, mew=1.45 if highlight else 1.2,
+                zorder=4 if highlight else 3, alpha=0.98,
+            )
+        else:
+            ax.plot(xs, ys, color=color, lw=lw, ls=ls, zorder=4 if highlight else 2, alpha=0.95)
+            ms = 56 if highlight else 36
+            ax.scatter(
+                xs, ys, s=ms, color=color, marker=marker,
+                edgecolor="white", linewidth=0.8, zorder=5 if highlight else 3,
+            )
         if sizes is not None:
             for xi, yi, st in zip(xs, ys, sizes):
                 txt = ax.annotate(
-                    st, xy=(xi, yi), xytext=(0, 5.5 if highlight else -9.0),
+                    st, xy=(xi, yi), xytext=(0, 6.5 if highlight else -9.5),
                     textcoords="offset points", ha="center", va="center",
-                    fontsize=mpl.rcParams["font.size"] - 1.7, color=color,
+                    fontsize=mpl.rcParams["font.size"] - 1.5, color=color,
                     fontweight="bold" if highlight else "normal",
                 )
                 txt.set_path_effects(_text_halo(2.0, "white"))
@@ -747,7 +887,7 @@ def plot_pareto_frontier(
             ax, float(xs[-1]), float(ys[-1]), fam["name"], color,
             dx=off_dx, dy=off_dy, ha="left",
             weight="bold" if highlight else "normal",
-            fontsize=mpl.rcParams["font.size"] - 0.8,
+            fontsize=mpl.rcParams["font.size"] - 0.6,
         )
         all_pts.extend(zip(xs.tolist(), ys.tolist()))
 
@@ -778,15 +918,22 @@ def plot_ablation_delta(
     neg_color: Optional[str] = None,
     xlabel: str = "Δ Top-1 Accuracy",
     style: str = "bar",
+    row_bands: bool = True,
+    show_baseline_tag: bool = True,
 ) -> None:
     """Signed contrasts. Accuracy differences default to percentage points."""
     style_axes(ax, grid_axis="x")
-    pcol = pos_color or "#4E8A6B"
-    ncol = neg_color or "#B84A52"
+    pcol = pos_color or LOOPMAX_PALETTE["sage"]
+    ncol = neg_color or LOOPMAX_PALETTE["rose"]
 
     y_pos = np.arange(len(labels))[::-1]
     d_arr = _vector(deltas, "deltas", len(labels))
     max_abs = max(float(np.max(np.abs(d_arr))), 0.5)
+
+    if row_bands:
+        for i, yi in enumerate(y_pos):
+            if i % 2 == 0:
+                ax.axhspan(yi - 0.48, yi + 0.48, facecolor=LOOPMAX_PALETTE["row_band"], edgecolor="none", zorder=0.4)
 
     for yi, dv in zip(y_pos, d_arr):
         col = pcol if dv >= 0 else ncol
@@ -794,24 +941,32 @@ def plot_ablation_delta(
             ax.hlines(yi, 0.0, dv, color=col, lw=2.1, zorder=3)
             ax.scatter([dv], [yi], s=44, color=col, edgecolor="white", linewidth=0.8, zorder=4)
         else:
-            ax.barh(yi, dv, height=0.58, color=col, alpha=0.92, edgecolor="#1F2937", linewidth=0.8, zorder=3)
+            ax.barh(yi, dv, height=0.58, color=col, alpha=0.92, edgecolor=LOOPMAX_PALETTE["spine"], linewidth=0.85, zorder=3)
 
-        txt = f"{dv:+.1f}{unit}" if dv != 0 else f"0.0{unit}"
+        txt = f"+{dv:.1f}{unit}" if dv > 0 else (f"−{abs(dv):.1f}{unit}" if dv < 0 else f"0.0{unit}")
         dx_pad = 0.045 * max_abs if dv >= 0 else -0.045 * max_abs
         ha = "left" if dv >= 0 else "right"
         t = ax.text(
             dv + dx_pad, yi, txt, va="center", ha=ha,
-            fontsize=mpl.rcParams["font.size"] - 0.9,
-            fontweight="bold", color=col,
+            fontsize=mpl.rcParams["font.size"] - 0.8,
+            fontweight="bold", color=col, zorder=5,
         )
         t.set_path_effects(_text_halo(2.0, "white"))
 
-    ax.axvline(0.0, color="#111827", lw=1.0, zorder=4)
+    ax.axvline(0.0, color=LOOPMAX_PALETTE["ink"], lw=1.0, zorder=4)
+    if show_baseline_tag and baseline_label:
+        bt = ax.text(
+            0.0, len(labels) - 0.42, f"Baseline {baseline_label}",
+            ha="center", va="bottom",
+            fontsize=max(mpl.rcParams["font.size"] - 1.3, 6.5),
+            color="#334155", style="italic", zorder=5,
+        )
+        bt.set_path_effects(_text_halo(2.5, "white"))
 
     ax.set_yticks(y_pos)
-    ax.set_yticklabels(labels, fontsize=mpl.rcParams["font.size"] - 0.7)
+    ax.set_yticklabels(labels, fontsize=mpl.rcParams["font.size"] - 0.5)
     ax.set_xlim(-1.45 * max_abs, 1.45 * max_abs)
-    ax.set_ylim(-0.65, len(labels) - 0.35)
+    ax.set_ylim(-0.65, len(labels) - 0.12 if (show_baseline_tag and baseline_label) else len(labels) - 0.35)
     ax.spines["left"].set_visible(False)
     ax.tick_params(axis="y", length=0, pad=5)
     ax.set_xlabel(f"{xlabel} (vs. {baseline_label})")
@@ -828,18 +983,20 @@ def plot_distance_matrix(
     vmax: Optional[float] = None,
     xlabel: str = "Sample index",
     ylabel: str = "Sample index",
+    divider_style: str = "solid",
 ) -> mpl.image.AxesImage:
     """Clean block-structured similarity/distance matrix with matched-height colorbar."""
     cm = cmap if cmap is not None else get_sequential_cmap()
     im = ax.imshow(mat, cmap=cm, vmin=vmin, vmax=vmax, interpolation="nearest", aspect="equal")
     for sp in ax.spines.values():
         sp.set_visible(True)
-        sp.set_edgecolor(PALETTE["charcoal"])
-        sp.set_linewidth(0.7)
+        sp.set_edgecolor(LOOPMAX_PALETTE["spine"])
+        sp.set_linewidth(0.85)
     if block_splits:
+        ls = "-" if divider_style == "solid" else "--"
         for b in block_splits:
-            ax.axvline(b - 0.5, color="white", lw=1.0, ls="--", alpha=0.9)
-            ax.axhline(b - 0.5, color="white", lw=1.0, ls="--", alpha=0.9)
+            ax.axvline(b - 0.5, color="#FFFFFF", lw=1.6, ls=ls, alpha=1.0, zorder=3)
+            ax.axhline(b - 0.5, color="#FFFFFF", lw=1.6, ls=ls, alpha=1.0, zorder=3)
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
     add_matched_colorbar(fig, ax, im, label=colorbar_label, width="5%", pad=0.05)
@@ -1008,27 +1165,19 @@ def plot_sweet_spot_demo(save_stem: Optional[Path] = None) -> plt.Figure:
 
 def plot_data_gallery_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     """Showcase 2x2 publication-grade data visualization grid (LoopMax/Nature Arial style)."""
-    apply_zlab_style(base_font_size=8.0)
-    mpl.rcParams.update({
-        "axes.grid": False,
-        "axes.edgecolor": "#1F2937",
-        "axes.linewidth": 0.85,
-        "savefig.pad_inches": 0.06,
-        "svg.fonttype": "none",
-        "pdf.fonttype": 42,
-    })
+    apply_loopmax_style(base_font_size=8.0)
 
-    ink = "#111827"
-    spine_color = "#1F2937"
-    grid_color = "#CBD5E1"
+    ink = LOOPMAX_PALETTE["ink"]
+    spine_color = LOOPMAX_PALETTE["spine"]
+    grid_color = LOOPMAX_PALETTE["grid"]
     lw_sp = 0.85
-    c_ours = "#8B1E29"
-    c_base_a = "#2B4C7E"
-    c_base_b = "#4E8A6B"
-    c_peer_b = "#64748B"
-    c_pos = "#4E8A6B"
-    c_neg = "#B84A52"
-    dist_ramp = ["#F8FAFC", "#DCE6F2", "#9BB5D2", "#5B7FA6", "#243F63"]
+    c_ours = LOOPMAX_PALETTE["burgundy"]
+    c_base_a = LOOPMAX_PALETTE["steel_dark"]
+    c_base_b = LOOPMAX_PALETTE["sage"]
+    c_peer_b = LOOPMAX_PALETTE["slate"]
+    c_pos = LOOPMAX_PALETTE["sage"]
+    c_neg = LOOPMAX_PALETTE["rose"]
+    dist_ramp = LOOPMAX_SEQ_RAMP
 
     def _halo(lw: float = 2.4, color: str = "#FFFFFF"):
         return [pe.withStroke(linewidth=lw, foreground=color, alpha=0.92)]
@@ -1087,9 +1236,6 @@ def plot_data_gallery_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     peer_b_x = np.array([6.5, 24.0, 95.0])
     peer_b_y = np.array([79.1, 81.2, 83.4])
     y_target = float(peer_a_y[-1])
-    x_ours_target = float(10.0 ** np.interp(y_target, ours_y, np.log10(ours_x)))
-    x_peer_target = float(peer_a_x[-1])
-    flops_ratio = x_peer_target / x_ours_target
 
     # (c) Single-factor ablations
     abl_labels = [
@@ -1205,17 +1351,9 @@ def plot_data_gallery_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     ax_b.annotate("Peer A", (peer_a_x[-1], peer_a_y[-1]), xytext=(8, 1), textcoords="offset points", va="center", fontsize=7.4, color=c_base_a)
     ax_b.annotate("Peer B", (peer_b_x[-1], peer_b_y[-1]), xytext=(7, -1), textcoords="offset points", va="center", fontsize=7.3, color=c_peer_b)
 
-    ax_b.annotate(
-        "", xy=(x_peer_target, y_target), xytext=(x_ours_target, y_target),
-        arrowprops=dict(arrowstyle="<->,head_width=0.22,head_length=0.35", color=c_ours, lw=1.05, shrinkA=2, shrinkB=4),
-        zorder=5,
-    )
-    xm = np.sqrt(x_ours_target * x_peer_target)
-    ax_b.text(
-        xm, y_target - 0.56,
-        f"{flops_ratio:.1f}× less FLOPs at {y_target:.1f}%",
-        ha="center", va="top", fontsize=6.5, fontweight="bold", color=c_ours,
-        path_effects=_halo(2.2), zorder=6,
+    annotate_compute_savings(
+        ax_b, ours_x, ours_y, peer_a_x, peer_a_y,
+        target_y=y_target, color=c_ours, metric_name="FLOPs", x_log=True, dy=-0.56, fontsize=6.5,
     )
 
     ax_b.set_xscale("log")
@@ -2628,7 +2766,7 @@ def plot_embedding_projection(
     xlabel: str = "t-SNE 1",
     ylabel: str = "t-SNE 2",
     show_contours: bool = True,
-    contour_levels: Tuple[float, ...] = (0.28, 0.62),
+    contour_levels: Tuple[float, ...] = (0.18,),
     show_centroids: bool = False,
     direct_labels: bool = False,
     metric_badge: Optional[str] = None,
@@ -2638,12 +2776,14 @@ def plot_embedding_projection(
     bg_tint: Optional[str] = None,
     xlim: Optional[Tuple[float, float]] = None,
     ylim: Optional[Tuple[float, float]] = None,
-    bins: int = 44,
-    smooth_sigma: float = 1.9,
+    bins: int = 120,
+    smooth_sigma: float = 3.2,
+    borderless: bool = True,
 ) -> None:
     """Publication-grade 2D t-SNE / UMAP cluster scatter with pure-NumPy KDE contours."""
     ax.set_facecolor(bg_tint or "white")
     all_pts = np.vstack([np.asarray(c["points"], dtype=float) for c in clusters])
+    default_size = 5.0 if len(all_pts) >= 400 else 9.0
     if xlim is None:
         span_x = float(np.max(all_pts[:, 0]) - np.min(all_pts[:, 0]) + 1e-6)
         xlim = (float(np.min(all_pts[:, 0]) - 0.14 * span_x), float(np.max(all_pts[:, 0]) + 0.14 * span_x))
@@ -2656,8 +2796,8 @@ def plot_embedding_projection(
 
     # Optional misty global radial KDE wash (Morandi biplot style)
     if density_wash is not None:
-        H_g, xe_g, ye_g = np.histogram2d(all_pts[:, 0], all_pts[:, 1], bins=56, range=[xlim, ylim])
-        Hs_g = _gaussian_smooth_2d(H_g.T, sigma=3.0)
+        H_g, xe_g, ye_g = np.histogram2d(all_pts[:, 0], all_pts[:, 1], bins=72, range=[xlim, ylim])
+        Hs_g = _gaussian_smooth_2d(H_g.T, sigma=3.4)
         gmax = float(Hs_g.max())
         if gmax > 0:
             Hs_g = Hs_g / gmax
@@ -2672,7 +2812,7 @@ def plot_embedding_projection(
                 colors=["#94A3B8"], linewidths=0.38, alpha=0.34, zorder=1,
             )
 
-    # Optional per-cluster translucent density envelopes (drawn behind points)
+    # Optional per-cluster silky translucent KDE glow + single delicate outer contour
     if show_contours:
         for c in clusters:
             if not c.get("draw_contour", True):
@@ -2685,28 +2825,38 @@ def plot_embedding_projection(
             hmax = float(Hs.max())
             if hmax <= 0:
                 continue
+            Hs_n = Hs / hmax
             xc = 0.5 * (xe[:-1] + xe[1:])
             yc = 0.5 * (ye[:-1] + ye[1:])
-            lvls = [lv * hmax for lv in sorted(contour_levels)]
             col = c["color"]
-            ax.contourf(xc, yc, Hs, levels=[lvls[0], hmax * 1.05], colors=[col], alpha=0.10, zorder=1)
-            for idx, lv in enumerate(lvls):
-                ls = "--" if idx == 0 and len(lvls) > 1 else "-"
-                ax.contour(xc, yc, Hs, levels=[lv], colors=[col], linewidths=0.68, linestyles=ls, alpha=0.55, zorder=2)
+            glow_lvls = np.linspace(0.08, 0.95, 7)
+            for idx_g, lv_g in enumerate(glow_lvls[:-1]):
+                ax.contourf(
+                    xc, yc, Hs_n, levels=[lv_g, glow_lvls[idx_g + 1]],
+                    colors=[col], alpha=0.025 + 0.015 * idx_g, zorder=1,
+                )
+            for lv in sorted(contour_levels):
+                ax.contour(xc, yc, Hs_n, levels=[lv], colors=[col], linewidths=0.58, alpha=0.38, zorder=2)
 
-    # Scatter points
+    # Scatter points (borderless high-density micro-dots by default to avoid marble rings)
     for c in clusters:
         pts = np.asarray(c["points"], dtype=float)
         col = c["color"]
         marker = c.get("marker", "o")
-        size = c.get("size", 11.5)
-        alpha = c.get("alpha", 0.78)
+        size = c.get("size", default_size)
+        alpha = c.get("alpha", 0.72)
         hollow = c.get("hollow", False)
         if hollow:
             ax.scatter(
                 pts[:, 0], pts[:, 1], s=size, marker=marker,
                 facecolors="white", edgecolors=col, linewidths=0.82,
                 alpha=alpha, label=c.get("name"), zorder=4,
+            )
+        elif borderless:
+            ax.scatter(
+                pts[:, 0], pts[:, 1], s=size, marker=marker,
+                color=col, edgecolors="none",
+                alpha=alpha, label=c.get("name"), zorder=3,
             )
         else:
             ax.scatter(
@@ -2764,14 +2914,17 @@ def plot_umap_manifold(
     corner_axes: bool = True,
     xlim: Optional[Tuple[float, float]] = None,
     ylim: Optional[Tuple[float, float]] = None,
-    point_size: float = 10.5,
-    point_alpha: float = 0.84,
+    point_size: Optional[float] = None,
+    point_alpha: float = 0.80,
+    bins: int = 120,
+    smooth_sigma: float = 3.2,
 ) -> mpl.collections.PathCollection:
     """Continuous UMAP latent manifold colored by scalar uncertainty/attribute with colorbar."""
     ax.set_facecolor("white")
     x_arr = np.asarray(x, dtype=float)
     y_arr = np.asarray(y, dtype=float)
     v_arr = np.asarray(values, dtype=float)
+    eff_size = (5.0 if len(x_arr) >= 400 else 6.5) if point_size is None else float(point_size)
 
     if xlim is None:
         sx = float(np.max(x_arr) - np.min(x_arr) + 1e-6)
@@ -2790,8 +2943,8 @@ def plot_umap_manifold(
         )
 
     if show_density:
-        H, xe, ye = np.histogram2d(x_arr, y_arr, bins=50, range=[xlim, ylim])
-        Hs = _gaussian_smooth_2d(H.T, sigma=2.2)
+        H, xe, ye = np.histogram2d(x_arr, y_arr, bins=bins, range=[xlim, ylim])
+        Hs = _gaussian_smooth_2d(H.T, sigma=smooth_sigma)
         hmax = float(Hs.max())
         if hmax > 0:
             xc = 0.5 * (xe[:-1] + xe[1:])
@@ -2799,12 +2952,12 @@ def plot_umap_manifold(
             lvls = np.linspace(0.16 * hmax, 0.85 * hmax, 5)
             ax.contour(xc, yc, Hs, levels=lvls, colors=["#94A3B8"], linewidths=0.45, alpha=0.42, zorder=1)
 
-    # Sort softly by value so high-entropy tips stay crisp
+    # Sort softly by value so high-entropy tips stay crisp (borderless micro-dots)
     order = np.argsort(v_arr)
     sc = ax.scatter(
         x_arr[order], y_arr[order], c=v_arr[order],
         cmap=cmap, vmin=vmin, vmax=vmax,
-        s=point_size, alpha=point_alpha, edgecolors="white", linewidths=0.18, zorder=3,
+        s=eff_size, alpha=point_alpha, edgecolors="none", zorder=3,
     )
 
     if trajectory_xy is not None:
@@ -3577,8 +3730,9 @@ def validate_zlab_plot(
     ax: plt.Axes,
     *,
     plot_kind: str = "line",
+    min_font_pt: float = 6.5,
 ) -> List[str]:
-    """Audit a Matplotlib figure/axes against key figure-guide rules.
+    """Audit a Matplotlib figure/axes against key figure-guide & anti-toy-plot rules.
 
     Returns a list of human-readable issues (empty list means clean).
     """
@@ -3620,6 +3774,45 @@ def validate_zlab_plot(
         if cmap is not None and getattr(cmap, "name", "").lower() in forbidden:
             issues.append(
                 f"Colormap {cmap.name!r} is red-green; use blue-orange or perceptually uniform ramps instead."
+            )
+    # 5) Minimum readable font size check
+    tiny_texts: List[Tuple[float, str]] = []
+    for tick in list(ax.xaxis.get_ticklabels()) + list(ax.yaxis.get_ticklabels()):
+        txt = tick.get_text().strip()
+        if txt and tick.get_fontsize() < min_font_pt:
+            tiny_texts.append((float(tick.get_fontsize()), txt))
+    for lbl_art in (ax.xaxis.label, ax.yaxis.label):
+        txt = lbl_art.get_text().strip()
+        if txt and lbl_art.get_fontsize() < min_font_pt:
+            tiny_texts.append((float(lbl_art.get_fontsize()), txt))
+    for t_art in ax.texts:
+        if not t_art.get_visible():
+            continue
+        txt = t_art.get_text().strip()
+        if txt and t_art.get_fontsize() < min_font_pt:
+            tiny_texts.append((float(t_art.get_fontsize()), txt))
+    if tiny_texts:
+        smallest, sample = min(tiny_texts, key=lambda pair: pair[0])
+        issues.append(
+            f"{len(tiny_texts)} text run(s) below {min_font_pt:g} pt (smallest {smallest:.2f} pt: {sample[:24]!r})."
+        )
+    # 6) Dense marble-ring scatter check
+    for artist in ax.collections:
+        if not isinstance(artist, mpl.collections.PathCollection):
+            continue
+        n_pts = len(artist.get_offsets())
+        if n_pts < 250:
+            continue
+        fcs = artist.get_facecolors()
+        ecs = artist.get_edgecolors()
+        lws = artist.get_linewidths()
+        if len(fcs) == 0 or len(ecs) == 0 or len(lws) == 0:
+            continue
+        fc_lum = float(0.2126 * fcs[0][0] + 0.7152 * fcs[0][1] + 0.0722 * fcs[0][2])
+        ec_lum = float(0.2126 * ecs[0][0] + 0.7152 * ecs[0][1] + 0.0722 * ecs[0][2])
+        if float(fcs[0][3]) > 0.05 and fc_lum <= 0.90 and float(ecs[0][3]) > 0.05 and ec_lum > 0.90 and float(np.max(lws)) >= 0.4:
+            issues.append(
+                f"Dense scatter ({n_pts} points) uses heavy white marker outlines (marble-ring look); set edgecolors='none' and smaller micro-dots."
             )
     return issues
 

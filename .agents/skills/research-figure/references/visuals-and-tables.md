@@ -36,12 +36,28 @@ Prefer position along a common axis for precise comparisons. Use bars from zero 
 
 ## Build from checked values
 
-- **Default to `apply_zlab_style()` + `plot_zlab_template()`** (`Arial` / `Helvetica` sans-serif, `#000000` pure-black spines/text, dashed `#b0b0b0` grid, `ZLAB_COLORS = ["#1b76d2", "#dc8969", "#483e8c"]`, crisp lines/markers, `pdf.fonttype=42`, tight cropping `bbox_inches="tight"`).
-- **Round Y-axis ticks & automated check**: Call `set_round_yticks(ax)` (or pass explicit round `yticks=[...]`) and run `validate_zlab_plot(fig, ax, plot_kind="line")` to catch square/portrait aspect ratios, awkward auto ticks, serif defaults, or red–green colormaps.
+- **Default presets (sans-serif Arial/Helvetica first)**:
+  - **`apply_loopmax_style()`** — multi-panel Nature / LoopMax editorial preset (`LOOPMAX_PALETTE` with burgundy `#8B1E29`, steel blue `#2B4C7E`/`#4E79A7`, sage `#4E8A6B`, rose `#B84A52`, sand `#D9A756`, plum `#7D679E`; `LOOPMAX_CLUSTER_COLORS`; `LOOPMAX_SEQ_RAMP`; `#1F2937` spines, `#CBD5E1` dashed grids, `pdf.fonttype=42`).
+  - **`apply_zlab_style()` + `plot_zlab_template()`** — Zhuang Liu Lab single-panel baseline (`#000000` pure-black spines/text, dashed `#b0b0b0` grid, `ZLAB_COLORS = ["#1b76d2", "#dc8969", "#483e8c"]`, crisp lines/markers, tight cropping `bbox_inches="tight"`).
+- **Round Y-axis ticks & automated check**: Call `set_round_yticks(ax)` (or pass explicit round `yticks=[...]`) and run `validate_zlab_plot(fig, ax, plot_kind="line")` to catch square/portrait aspect ratios, awkward auto ticks, serif defaults, red–green colormaps, `< 6.5 pt` text runs, and dense marble-ring scatter dots.
 - **Secondary / opt-in presets**:
   - `apply_kaiming_style()` — minimal top/right-spine-free diagnostics with muted academic tokens.
   - `apply_paper_serif_style()` — opt-in Times/STIX serif preset **only** for deliberately math-heavy mechanism diagrams & Morandi suites.
-- Key primitives: `plot_error_band`, `plot_ablation_delta` (diverging horizontal bars by default), `plot_pareto_frontier`, `plot_scaling_speedup`, `plot_grouped_bars_academic`, `plot_stacked_decomp`, `plot_distance_matrix`, `plot_radial_metric_bars`, `plot_dot_whisker_broken`, `plot_pca_biplot`, `plot_embedding_projection`, `plot_umap_manifold`, `plot_neural_geometry_3d`. Use `place_tail_labels` and `add_zoom_inset` sparingly. The `--all` gallery uses synthetic data and wide layouts.
+- Key upgraded primitives:
+  - `plot_error_band` + `add_zoom_inset(..., connector_style="dotted")` (clean dotted ROI rectangle + `ConnectionPatch` connectors)
+  - `plot_pareto_frontier(..., hollow_markers=True)` + `annotate_compute_savings(ax, x_ours, y_ours, x_peer, y_peer)` (hollow white-filled markers + exact log-interpolated FLOPs speedup arrow)
+  - `plot_ablation_delta(..., row_bands=True, show_baseline_tag=True)` (alternating `#F5F7FA` bands, `#1F2937` bar outlines, Unicode `−`, white-haloed `Baseline` tag)
+  - `plot_distance_matrix(..., divider_style="solid")` (solid white block dividers + `LOOPMAX_SEQ_RAMP` steel-navy colormap)
+  - `plot_embedding_projection(..., borderless=True, bins=120, smooth_sigma=3.2)` & `plot_umap_manifold(..., bins=120, smooth_sigma=3.2)` (borderless micro-dots + silky multi-level KDE glow wash)
+  - `plot_scaling_speedup`, `plot_grouped_bars_academic`, `plot_stacked_decomp`, `plot_radial_metric_bars`, `plot_dot_whisker_broken`, `plot_pca_biplot`, `plot_neural_geometry_3d`. Use `place_tail_labels` and `add_zoom_inset` sparingly. The `--all` gallery uses synthetic data and wide layouts.
+
+### Anti-Toy-Plot Checklist (visual audit before delivery)
+
+- **No marble-ring scatter dots**: For `N ≥ 250` points, use `edgecolors="none"` and smaller micro-dots (`s ≈ 5–7`) rather than thick white marker rings. Keep hollow rings only for sparse frontiers (`plot_pareto_frontier`) or small target-domain overlays.
+- **No peanut KDE rings**: Use high-grid separable Gaussian KDE (`bins=120, smooth_sigma=3.2`) with soft layered alpha washes and at most one delicate outer contour (`0.18`).
+- **No TV-static uniform random heatmaps**: Real or synthetic correlation/distance demos should show hierarchical block structure, smooth ordering, or diagonal decay.
+- **No cluttered boxed legends when direct labels fit**: Prefer direct family/curve labels with thin white halos (`_text_halo`). Reserve boxed legends for dense multi-series single-panel charts.
+- **Zero visual defects at 300 DPI / 100% zoom**: Inspect labels, arrows, ticks, colorbars, and footers visually and re-render until completely collision-free.
 - Compute every annotation from the same arrays as the marks. State the reference in a ratio, the threshold, and whether costs are sampled or estimated. A move from 80% to 82% is +2 pp or +2.5% relative. Use `pp` for absolute percentage-point changes. Report uncertainty type, independent unit and `n`. Never infer an interval from a lone mean.
 - Check log costs are positive. A logit axis needs percentages and both interval endpoints strictly between 0 and 100. For boundary data use a linear view. Keep a continuous axis by default. If using `plot_dot_whisker_broken`, verify both ranges and mark the gap. Supply a noise floor only if measured.
 - For `plot_pca_biplot` supply explained variance percentages from the fitted PCA, or omit them. For `plot_embedding_projection`, `plot_umap_manifold` and `plot_neural_geometry_3d`, describe sampling, fit set, seed, parameters and whether projections share coordinates. Check stability and corresponding original-space metrics before claiming separation. Decorative contours, distances on t-SNE and 3D perspective can mislead.

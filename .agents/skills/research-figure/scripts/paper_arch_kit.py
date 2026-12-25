@@ -25,7 +25,9 @@ import numpy as np
 __all__ = [
     "PAPER_PALETTE",
     "PAPER_BOX_STYLES",
+    "LOOPMAX_BOX_STYLES",
     "apply_paper_serif_style",
+    "apply_loopmax_arch_style",
     "ArchNode",
     "ArchCanvas",
     "build_looped_flow_demo",
@@ -63,6 +65,51 @@ PAPER_BOX_STYLES: Dict[str, Dict[str, object]] = {
     "slate_soft": {"fill": "#EAECEF", "edge": "#4B5563", "text": "#1F2937", "sub": "#4B5563"},
     "white":      {"fill": "#FFFFFF", "edge": "#CBD5E1", "text": "#1F2937", "sub": "#64748B"},
 }
+
+# Flat matte TikZ / LoopMax architecture box styles (crisp #1F2937 borders, zero fake shadows)
+LOOPMAX_BOX_STYLES: Dict[str, Dict[str, object]] = {
+    "steel":      {"fill": "#6E8DB4", "edge": "#1F2937", "text": "#FFFFFF", "sub": "#EDF2F7"},
+    "steel_soft": {"fill": "#ACC1D6", "edge": "#1F2937", "text": "#111827", "sub": "#334155"},
+    "steel_pale": {"fill": "#DAE3EC", "edge": "#1F2937", "text": "#111827", "sub": "#334155"},
+    "sand":       {"fill": "#EFE1C6", "edge": "#1F2937", "text": "#111827", "sub": "#475569"},
+    "sage":       {"fill": "#E6F3DF", "edge": "#1F2937", "text": "#111827", "sub": "#334155"},
+    "burgundy":   {"fill": "#8B1E29", "edge": "#1F2937", "text": "#FFFFFF", "sub": "#F8E7E9"},
+    "paper":      {"fill": "#FFFFFF", "edge": "#1F2937", "text": "#111827", "sub": "#475569"},
+    "slate_soft": {"fill": "#F3F5F8", "edge": "#1F2937", "text": "#111827", "sub": "#475569"},
+}
+for _k, _v in LOOPMAX_BOX_STYLES.items():
+    PAPER_BOX_STYLES.setdefault(_k, _v)
+
+
+def apply_loopmax_arch_style(base_font_size: float = 8.5) -> None:
+    """Configure Arial/Helvetica sans-serif + STIX sans math for LoopMax/TikZ paper diagrams."""
+    mpl.rcParams.update({
+        "font.family": "sans-serif",
+        "font.sans-serif": ["Arial", "Helvetica", "Liberation Sans", "DejaVu Sans"],
+        "mathtext.fontset": "stixsans",
+        "font.size": base_font_size,
+        "axes.titlesize": base_font_size + 0.6,
+        "axes.labelsize": base_font_size,
+        "axes.edgecolor": "#1F2937",
+        "axes.linewidth": 0.85,
+        "axes.labelcolor": "#111827",
+        "xtick.labelsize": base_font_size - 0.8,
+        "ytick.labelsize": base_font_size - 0.8,
+        "xtick.color": "#111827",
+        "ytick.color": "#111827",
+        "grid.color": "#CBD5E1",
+        "grid.linewidth": 0.55,
+        "grid.linestyle": "--",
+        "figure.facecolor": "white",
+        "axes.facecolor": "white",
+        "savefig.dpi": 300,
+        "savefig.facecolor": "white",
+        "savefig.bbox": "tight",
+        "savefig.pad_inches": 0.05,
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
+        "svg.fonttype": "none",
+    })
 
 
 def apply_paper_serif_style(base_font_size: float = 8.6) -> None:

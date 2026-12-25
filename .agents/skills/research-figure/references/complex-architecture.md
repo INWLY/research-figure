@@ -14,7 +14,12 @@ Read this when drawing a method overview or a diagram with several paths, stages
   - Pervasive **ALL-CAPS** labels
   - Heavy **bold** text everywhere
   - Faded **gray text**, **gray dividers**, and **gray curved arrows**
-  - Gratuitous drop shadows or glassmorphism gradients
+  - Gratuitous drop shadows, 3D bevels, or glassmorphism gradients
+- **LoopMax / TikZ flat matte paper tokens (built-in defaults).**
+  - Ground `#FFFFFF`, primary ink `#111827`, crisp outlines `#1F2937` (`0.72–1.0 pt`).
+  - `architecture.py` exports `STEEL = "#6E8DB4"`, `STEEL_LIGHT = "#ACC1D6"`, `STEEL_PALE = "#DAE3EC"`, `SAND = "#EFE1C6"`, `SAGE_TINT = "#E6F3DF"`, `BURGUNDY = "#8B1E29"`, `SLATE_EDGE = "#1F2937"`, and defaults to `depth=False, bold=False` (flat matte vector boxes, zero fake bevel shadows, selective bolding only).
+  - `paper_arch_kit.py` exports `LOOPMAX_BOX_STYLES` (`steel`, `steel_soft`, `steel_pale`, `sand`, `sage`, `burgundy`, `paper`, `slate_soft`) and `apply_loopmax_arch_style()` for Arial/Helvetica sans-serif + STIX sans math diagrams.
+  - **Visual verification loop:** Always rasterize SVG/HTML outputs with `resvg-py` (offline) or Chrome headless (`html_to_pdf.py`) and inspect the rendered PNG/PDF at 100% zoom alongside `check_svg.py --figure-guide`.
 
 ## Identify what has to survive simplification
 
