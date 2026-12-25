@@ -109,22 +109,15 @@
   <sub><b>多模态评估套件（<code>--academic</code>）</b> — (a) 环形极坐标多指标柱，(b) 莫兰迪 3D PCA 散点，(c) 断轴中位数 + 区间点须图。</sub>
 </p>
 
-<table>
-  <tr>
-    <th width="50%">理论子空间投影几何</th>
-    <th width="50%">流式漂移告警与熵等高线</th>
-  </tr>
-  <tr>
-    <td align="center">
-      <img src="./assets/showcase_exp_theory_geometry.png" alt="理论子空间投影几何图" width="100%" /><br/>
-      <sub><code>--more-academic</code>：切空间 / Jacobian 分量投影示意。</sub>
-    </td>
-    <td align="center">
-      <img src="./assets/showcase_exp_streaming_diagnostics.png" alt="流式漂移告警与熵等高线诊断图" width="100%" /><br/>
-      <sub><code>--more-academic</code>：Cramér–Rao 漂移追踪与熵等高线。</sub>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <img src="./assets/showcase_exp_theory_geometry.png" alt="理论子空间投影几何图" width="100%" /><br/>
+  <sub><b>理论子空间投影几何（<code>--more-academic</code>）</b> — 切空间 / Jacobian 分量投影、旋转灵敏度、Prop. 2 标度律与失效诊断。</sub>
+</p>
+
+<p align="center">
+  <img src="./assets/showcase_exp_streaming_diagnostics.png" alt="流式漂移告警与熵等高线诊断图" width="100%" /><br/>
+  <sub><b>流式漂移告警与熵等高线（<code>--more-academic</code>）</b> — Cramér–Rao 漂移追踪、柔雾共识熵等高线与在线验证曲线。</sub>
+</p>
 
 <p align="center">
   <img src="./assets/showcase_cvpr_plots.png" alt="CVPR 编辑级三联图" width="100%" /><br/>

@@ -30,7 +30,7 @@ import matplotlib as mpl
 import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
-from matplotlib.patches import FancyArrowPatch
+from matplotlib.patches import ConnectionPatch, FancyArrowPatch, Rectangle
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 from mpl_toolkits.axes_grid1.inset_locator import mark_inset
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
@@ -781,8 +781,8 @@ def plot_ablation_delta(
 ) -> None:
     """Signed contrasts. Accuracy differences default to percentage points."""
     style_axes(ax, grid_axis="x")
-    pcol = pos_color or PALETTE["teal"]
-    ncol = neg_color or PALETTE["crimson"]
+    pcol = pos_color or "#4E8A6B"
+    ncol = neg_color or "#B84A52"
 
     y_pos = np.arange(len(labels))[::-1]
     d_arr = _vector(deltas, "deltas", len(labels))
@@ -794,7 +794,7 @@ def plot_ablation_delta(
             ax.hlines(yi, 0.0, dv, color=col, lw=2.1, zorder=3)
             ax.scatter([dv], [yi], s=44, color=col, edgecolor="white", linewidth=0.8, zorder=4)
         else:
-            ax.barh(yi, dv, height=0.58, color=col, alpha=0.88, edgecolor=col, linewidth=0.6, zorder=3)
+            ax.barh(yi, dv, height=0.58, color=col, alpha=0.92, edgecolor="#1F2937", linewidth=0.8, zorder=3)
 
         txt = f"{dv:+.1f}{unit}" if dv != 0 else f"0.0{unit}"
         dx_pad = 0.045 * max_abs if dv >= 0 else -0.045 * max_abs
@@ -806,7 +806,7 @@ def plot_ablation_delta(
         )
         t.set_path_effects(_text_halo(2.0, "white"))
 
-    ax.axvline(0.0, color=PALETTE["charcoal"], lw=0.95, zorder=4)
+    ax.axvline(0.0, color="#111827", lw=1.0, zorder=4)
 
     ax.set_yticks(y_pos)
     ax.set_yticklabels(labels, fontsize=mpl.rcParams["font.size"] - 0.7)
@@ -1007,85 +1007,92 @@ def plot_sweet_spot_demo(save_stem: Optional[Path] = None) -> plt.Figure:
 
 
 def plot_data_gallery_demo(save_stem: Optional[Path] = None) -> plt.Figure:
-    """Showcase 2x2 publication-grade data visualization grid (illustrative synthetic data)."""
-    apply_kaiming_style(base_font_size=7.8)
-    fig, axes = plt.subplots(2, 2, figsize=(COL_WIDTH_DOUBLE, 4.95))
-    rng = np.random.default_rng(7)
+    """Showcase 2x2 publication-grade data visualization grid (LoopMax/Nature Arial style)."""
+    apply_zlab_style(base_font_size=8.0)
+    mpl.rcParams.update({
+        "axes.grid": False,
+        "axes.edgecolor": "#1F2937",
+        "axes.linewidth": 0.85,
+        "savefig.pad_inches": 0.06,
+        "svg.fonttype": "none",
+        "pdf.fonttype": 42,
+    })
 
-    # ------------------------------------------------------------------
-    # (a) Multi-seed Error-Band Curves + Auto Tail Labels + Zoom Inset
-    # ------------------------------------------------------------------
-    ax = axes[0, 0]
-    style_axes(ax, grid_axis="y")
-    ep = np.linspace(0, 100, 50)
+    ink = "#111827"
+    spine_color = "#1F2937"
+    grid_color = "#CBD5E1"
+    lw_sp = 0.85
+    c_ours = "#8B1E29"
+    c_base_a = "#2B4C7E"
+    c_base_b = "#4E8A6B"
+    c_peer_b = "#64748B"
+    c_pos = "#4E8A6B"
+    c_neg = "#B84A52"
+    dist_ramp = ["#F8FAFC", "#DCE6F2", "#9BB5D2", "#5B7FA6", "#243F63"]
+
+    def _halo(lw: float = 2.4, color: str = "#FFFFFF"):
+        return [pe.withStroke(linewidth=lw, foreground=color, alpha=0.92)]
+
+    def _draw_panel_tag(ax: plt.Axes, tag: str, title: str, *, fs_title: float = 9.4, x_tag: float = -0.16) -> None:
+        ax.text(
+            x_tag, 1.06, f"({tag})",
+            transform=ax.transAxes, fontsize=fs_title + 0.8, fontweight="bold",
+            color=ink, ha="left", va="bottom",
+        )
+        ax.set_title(title, fontsize=fs_title, fontweight="normal", color=ink, pad=10)
+
+    def _style_axis(ax: plt.Axes, grid_axis: str = "both") -> None:
+        ax.set_facecolor("#FFFFFF")
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.spines["left"].set_color(spine_color)
+        ax.spines["bottom"].set_color(spine_color)
+        ax.spines["left"].set_linewidth(lw_sp)
+        ax.spines["bottom"].set_linewidth(lw_sp)
+        ax.tick_params(labelsize=7.5, colors=ink, width=0.7, length=3.0)
+        ax.grid(True, axis=grid_axis, linestyle="--", linewidth=0.55, color=grid_color, alpha=0.80)
+        ax.set_axisbelow(True)
+
+    # Structured synthetic datasets (seed=2026)
+    rng = np.random.default_rng(2026)
+
+    # (a) Multi-seed convergence with realistic stochastic ripple
+    ep = np.linspace(0, 100, 101)
+
+    def _curve(target: float, drop: float, tau: float, s0: float, s1: float, amp: float) -> Tuple[np.ndarray, np.ndarray]:
+        base = target - drop * np.exp(-ep / tau)
+        noise = rng.normal(0.0, amp, len(ep))
+        kern = np.exp(-0.5 * (np.arange(-3, 4) / 1.4) ** 2)
+        kern /= kern.sum()
+        ripple = np.convolve(noise, kern, mode="same")
+        ripple[0] = 0.0
+        mean = base + ripple
+        std = s1 + (s0 - s1) * np.exp(-ep / 24.0)
+        return mean, std
+
+    m_ours, s_ours = _curve(85.05, 22.8, 19.5, 1.35, 0.34, 0.24)
+    m_base_a, s_base_a = _curve(83.78, 23.6, 22.0, 1.45, 0.42, 0.28)
+    m_base_b, s_base_b = _curve(82.65, 25.0, 25.0, 1.55, 0.48, 0.32)
     curves = [
-        ("Ours", PALETTE["crimson"], "-", 84.9 - 22.0 * np.exp(-ep / 20.0), 0.35 + 0.55 * np.exp(-ep / 30.0), "bold"),
-        ("Baseline A", PALETTE["blue"], "-", 83.8 - 23.0 * np.exp(-ep / 22.0), 0.45 + 0.65 * np.exp(-ep / 28.0), "normal"),
-        ("Baseline B", PALETTE["teal"], "--", 82.9 - 25.0 * np.exp(-ep / 25.0), 0.50 + 0.65 * np.exp(-ep / 32.0), "normal"),
+        ("Ours", m_ours, s_ours, "-", True, c_ours),
+        ("Baseline A", m_base_a, s_base_a, "-", False, c_base_a),
+        ("Baseline B", m_base_b, s_base_b, "--", False, c_base_b),
     ]
-    for name, col, ls, mean, std, wt in curves:
-        plot_error_band(ax, ep, mean, std, col, lw=1.65 if wt == "bold" else 1.35, ls=ls, alpha=0.14)
-    ax.set_xlim(0, 126)
-    ax.set_ylim(58, 89)
-    ax.set_xlabel("Training epochs")
-    ax.set_ylabel("Validation Acc (%)")
-    ax.set_title("Multi-seed Convergence (mean ± 1σ)")
-    place_tail_labels(
-        ax, 100.0,
-        [(float(m[-1]), n, c, w) for n, c, _, m, _, w in curves],
-        min_gap_frac=0.10, dx_pts=4.0, fontsize=6.7,
-    )
-    axins = add_zoom_inset(ax, xlim=(75, 100), ylim=(81.2, 86.2), bounds=(0.39, 0.14, 0.40, 0.41), loc1=1, loc2=2)
-    for _, col, ls, mean, std, wt in curves:
-        plot_error_band(axins, ep, mean, std, col, lw=1.3 if wt == "bold" else 1.05, ls=ls, alpha=0.16)
-    axins.set_xticks([80, 90, 100])
-    axins.set_yticks([82, 84, 86])
-    add_panel_label(ax, "a", x=-0.16, y=1.05)
 
-    # ------------------------------------------------------------------
-    # (b) Log-FLOPs vs. Accuracy Scaling / Pareto Frontier
-    # ------------------------------------------------------------------
-    ax = axes[0, 1]
-    families = [
-        {
-            "name": "Ours",
-            "x": [4.6, 17.5, 61.0, 168.0],
-            "y": [81.9, 83.6, 85.9, 86.9],
-            "color": PALETTE["crimson"],
-            "marker": "o",
-            "sizes": ["S", "B", "L", "H"],
-            "highlight": True,
-            "label_offset": (4.0, 0.0),
-        },
-        {
-            "name": "Peer A",
-            "x": [5.2, 20.5, 78.0, 210.0],
-            "y": [80.2, 82.4, 84.4, 85.5],
-            "color": PALETTE["blue"],
-            "marker": "s",
-            "sizes": ["S", "B", "L", "H"],
-            "label_offset": (4.0, 0.0),
-        },
-        {
-            "name": "Peer B",
-            "x": [6.5, 24.0, 95.0],
-            "y": [79.1, 81.2, 83.4],
-            "color": PALETTE["slate"],
-            "marker": "^",
-            "label_offset": (4.0, -1.5),
-        },
-    ]
-    plot_pareto_frontier(ax, families, xlabel="Inference FLOPs (G, log scale)", ylabel="Top-1 Accuracy (%)")
-    ax.set_xlim(3.2, 500)
-    ax.set_ylim(78.0, 88.2)
-    ax.set_title("Compute–Accuracy Scaling Frontier")
-    add_panel_label(ax, "b", x=-0.16, y=1.05)
+    # (b) Compute-Accuracy scaling frontier (S / B / L / H)
+    ours_x = np.array([4.6, 17.5, 61.0, 168.0])
+    ours_y = np.array([81.9, 83.8, 85.9, 86.9])
+    peer_a_x = np.array([5.2, 20.5, 78.0, 210.0])
+    peer_a_y = np.array([80.2, 82.4, 84.4, 85.5])
+    peer_b_x = np.array([6.5, 24.0, 95.0])
+    peer_b_y = np.array([79.1, 81.2, 83.4])
+    y_target = float(peer_a_y[-1])
+    x_ours_target = float(10.0 ** np.interp(y_target, ours_y, np.log10(ours_x)))
+    x_peer_target = float(peer_a_x[-1])
+    flops_ratio = x_peer_target / x_ours_target
 
-    # ------------------------------------------------------------------
-    # (c) Controlled Ablation Diverging Delta Bars
-    # ------------------------------------------------------------------
-    ax = axes[1, 0]
-    labels = [
+    # (c) Single-factor ablations
+    abl_labels = [
         "Decoupled head (+)",
         "Higher mask ratio (75%)",
         "No tokenizer (pixel MSE)",
@@ -1093,41 +1100,193 @@ def plot_data_gallery_demo(save_stem: Optional[Path] = None) -> plt.Figure:
         "Naïve block masking",
         "Coupled softmax loss",
     ]
-    deltas = [1.4, 0.9, 0.3, -1.1, -1.7, -2.4]
-    plot_ablation_delta(
-        ax, labels, deltas, baseline_label="83.5%", unit=" pp",
-        xlabel="Δ Top-1 Acc", style="bar",
-    )
-    ax.set_title("Single-Factor Ablation Impact")
-    add_panel_label(ax, "c", x=-0.44, y=1.05)
+    abl_deltas = np.array([1.4, 0.9, 0.3, -1.1, -1.7, -2.4])
 
-    # ------------------------------------------------------------------
-    # (d) Block-Structured Cosine Distance Matrix
-    # ------------------------------------------------------------------
-    ax = axes[1, 1]
-    n = 90
-    mat = rng.uniform(0.60, 0.92, (n, n))
-    for b0, b1 in [(0, 30), (30, 60), (60, 90)]:
-        mat[b0:b1, b0:b1] = rng.uniform(0.14, 0.42, (b1 - b0, b1 - b0))
-    mat = 0.5 * (mat + mat.T)
-    np.fill_diagonal(mat, 0.0)
-    plot_distance_matrix(
-        fig, ax, mat, block_splits=[30, 60], cmap=get_sequential_cmap(),
-        colorbar_label="Cosine distance", vmin=0.0, vmax=1.0,
-        xlabel="Sentence index (sorted by group)", ylabel="Sentence index",
-    )
-    ax.set_xticks([15, 45, 75])
-    ax.set_xticklabels(["G1", "G2", "G3"])
-    ax.set_yticks([15, 45, 75])
-    ax.set_yticklabels(["G1", "G2", "G3"])
-    ax.set_title("Block-Structured Distance Matrix")
-    add_panel_label(ax, "d", x=-0.26, y=1.05)
+    # (d) Hierarchical block-structured cosine distance matrix (3 groups x 3 sub-clusters x 10)
+    dim = 24
+    g_centers = np.zeros((3, dim))
+    g_centers[0, 0] = 1.0
+    g_centers[1, 0] = 0.25
+    g_centers[1, 1] = 0.97
+    g_centers[2, 2] = 1.0
+    vecs = []
+    for gi in range(3):
+        sub_offsets = rng.normal(0.0, 0.22, (3, dim))
+        for si in range(3):
+            raw = g_centers[gi] + sub_offsets[si] + rng.normal(0.0, 0.28, (10, dim))
+            proj = raw @ rng.normal(0.0, 1.0, dim)
+            raw = raw[np.argsort(proj)]
+            raw /= np.linalg.norm(raw, axis=1, keepdims=True)
+            vecs.append(raw)
+    emb = np.vstack(vecs)
+    sim = np.clip(emb @ emb.T, -1.0, 1.0)
+    dist = 1.0 - sim
+    dist = np.clip(dist / np.percentile(dist, 99.5), 0.0, 1.0)
+    np.fill_diagonal(dist, 0.0)
 
-    fig.subplots_adjust(left=0.10, right=0.95, top=0.91, bottom=0.145, wspace=0.40, hspace=0.42)
+    fig = plt.figure(figsize=(8.8, 6.2), dpi=300)
+    gs = fig.add_gridspec(
+        2, 2,
+        left=0.075, right=0.915, top=0.915, bottom=0.105,
+        wspace=0.35, hspace=0.40,
+    )
+    ax_a = fig.add_subplot(gs[0, 0])
+    ax_b = fig.add_subplot(gs[0, 1])
+    ax_c = fig.add_subplot(gs[1, 0])
+    ax_d = fig.add_subplot(gs[1, 1])
+
+    # (a) Multi-seed Convergence + ±1σ + Clean Zoom Inset
+    _style_axis(ax_a, grid_axis="y")
+    for lbl, mean, std, ls, is_hero, col in curves:
+        ax_a.fill_between(ep, mean - std, mean + std, color=col, alpha=0.14 if is_hero else 0.11, lw=0, zorder=2)
+        ax_a.plot(ep, mean, color=col, lw=1.95 if is_hero else 1.4, ls=ls, zorder=4 if is_hero else 3)
+        ax_a.scatter([ep[-1]], [mean[-1]], s=20 if is_hero else 14, color=col, edgecolor="#FFFFFF", linewidth=0.65, zorder=5)
+
+    label_ys = [float(curves[0][1][-1]) + 0.55, float(curves[1][1][-1]) - 0.15, float(curves[2][1][-1]) - 1.55]
+    for (lbl, mean, _, _, is_hero, col), ly in zip(curves, label_ys):
+        ax_a.text(
+            102.5, ly, f"{lbl}  {mean[-1]:.1f}%",
+            va="center", ha="left", fontsize=7.1,
+            fontweight="bold" if is_hero else "normal", color=col,
+        )
+
+    ax_a.set_xlim(0, 134)
+    ax_a.set_ylim(58, 89)
+    ax_a.set_xticks([0, 20, 40, 60, 80, 100])
+    ax_a.set_yticks([60, 65, 70, 75, 80, 85])
+    ax_a.set_xlabel("Training epochs", fontsize=8.3, color=ink, labelpad=3.5)
+    ax_a.set_ylabel("Validation Acc (%)", fontsize=8.3, color=ink, labelpad=3.5)
+    _draw_panel_tag(ax_a, "a", "Multi-seed Convergence (mean ± 1σ)", x_tag=-0.16)
+
+    axins = ax_a.inset_axes([0.38, 0.12, 0.44, 0.40])
+    axins.set_facecolor("#FFFFFF")
+    for _, mean, std, ls, is_hero, col in curves:
+        axins.fill_between(ep, mean - std, mean + std, color=col, alpha=0.16, lw=0)
+        axins.plot(ep, mean, color=col, lw=1.55 if is_hero else 1.2, ls=ls)
+    axins.set_xlim(76, 100)
+    axins.set_ylim(81.5, 86.1)
+    axins.set_xticks([80, 90, 100])
+    axins.set_yticks([82, 84, 86])
+    axins.tick_params(labelsize=6.4, length=2.2, width=0.55, colors=ink, pad=1.8)
+    axins.grid(True, axis="y", linestyle=":", linewidth=0.45, color=grid_color)
+    for sp in axins.spines.values():
+        sp.set_color("#475569")
+        sp.set_linewidth(0.75)
+
+    ax_a.add_patch(Rectangle((76, 81.5), 24, 4.6, fill=False, edgecolor="#64748B", linewidth=0.7, linestyle=":", zorder=5))
+    for (x1, y1), (x2, y2) in [((76, 81.5), (0, 1)), ((100, 81.5), (1, 1))]:
+        con = ConnectionPatch(
+            xyA=(x1, y1), coordsA=ax_a.transData,
+            xyB=(x2, y2), coordsB=axins.transAxes,
+            color="#94A3B8", linewidth=0.65, linestyle=":", zorder=4,
+        )
+        ax_a.add_artist(con)
+
+    # (b) Compute-Accuracy Scaling Frontier (hollow white-filled markers)
+    _style_axis(ax_b, grid_axis="both")
+    ax_b.plot(ours_x, ours_y, color=c_ours, marker="o", ms=5.8, mfc="#FFFFFF", mec=c_ours, mew=1.45, lw=1.9, zorder=4)
+    ax_b.plot(peer_a_x, peer_a_y, color=c_base_a, marker="s", ms=5.2, mfc="#FFFFFF", mec=c_base_a, mew=1.25, lw=1.4, ls="--", zorder=3.5)
+    ax_b.plot(peer_b_x, peer_b_y, color=c_peer_b, marker="^", ms=5.2, mfc="#FFFFFF", mec=c_peer_b, mew=1.15, lw=1.25, ls="--", zorder=3)
+
+    for px, py, tlbl in zip(ours_x, ours_y, ["S", "B", "L", "H"]):
+        ax_b.annotate(
+            tlbl, (px, py), xytext=(0, 8), textcoords="offset points",
+            ha="center", va="bottom", fontsize=6.7, fontweight="bold",
+            color=c_ours, path_effects=_halo(1.8),
+        )
+    for i_a, (px, py, tlbl) in enumerate(zip(peer_a_x, peer_a_y, ["S", "B", "L", "H"])):
+        dx_a = 10 if i_a == 3 else 0
+        ax_b.annotate(
+            tlbl, (px, py), xytext=(dx_a, -10.5), textcoords="offset points",
+            ha="center", va="top", fontsize=6.5, color=c_base_a, path_effects=_halo(1.8),
+        )
+
+    ax_b.annotate("Ours", (ours_x[-1], ours_y[-1]), xytext=(8, 1), textcoords="offset points", va="center", fontsize=7.8, fontweight="bold", color=c_ours)
+    ax_b.annotate("Peer A", (peer_a_x[-1], peer_a_y[-1]), xytext=(8, 1), textcoords="offset points", va="center", fontsize=7.4, color=c_base_a)
+    ax_b.annotate("Peer B", (peer_b_x[-1], peer_b_y[-1]), xytext=(7, -1), textcoords="offset points", va="center", fontsize=7.3, color=c_peer_b)
+
+    ax_b.annotate(
+        "", xy=(x_peer_target, y_target), xytext=(x_ours_target, y_target),
+        arrowprops=dict(arrowstyle="<->,head_width=0.22,head_length=0.35", color=c_ours, lw=1.05, shrinkA=2, shrinkB=4),
+        zorder=5,
+    )
+    xm = np.sqrt(x_ours_target * x_peer_target)
+    ax_b.text(
+        xm, y_target - 0.56,
+        f"{flops_ratio:.1f}× less FLOPs at {y_target:.1f}%",
+        ha="center", va="top", fontsize=6.5, fontweight="bold", color=c_ours,
+        path_effects=_halo(2.2), zorder=6,
+    )
+
+    ax_b.set_xscale("log")
+    ax_b.set_xlim(3.2, 460)
+    ax_b.set_ylim(78.0, 88.2)
+    ax_b.set_xticks([5, 10, 20, 50, 100, 200])
+    ax_b.set_xticklabels(["5", "10", "20", "50", "100", "200"])
+    ax_b.xaxis.set_minor_locator(mpl.ticker.NullLocator())
+    ax_b.set_yticks([78, 80, 82, 84, 86, 88])
+    ax_b.set_xlabel("Inference FLOPs (G, log scale)", fontsize=8.3, color=ink, labelpad=3.5)
+    ax_b.set_ylabel("Top-1 Accuracy (%)", fontsize=8.3, color=ink, labelpad=3.5)
+    _draw_panel_tag(ax_b, "b", "Compute–Accuracy Scaling Frontier", x_tag=-0.16)
+
+    # (c) Single-Factor Ablation Impact (alternating row bands + dark edges)
+    _style_axis(ax_c, grid_axis="x")
+    y_pos = np.arange(len(abl_labels))[::-1]
+    for i, yi in enumerate(y_pos):
+        if i % 2 == 0:
+            ax_c.axhspan(yi - 0.48, yi + 0.48, facecolor="#F5F7FA", edgecolor="none", zorder=0.4)
+
+    for yi, dv in zip(y_pos, abl_deltas):
+        col = c_pos if dv >= 0 else c_neg
+        ax_c.barh(yi, dv, height=0.56, color=col, alpha=0.92, edgecolor=spine_color, linewidth=0.85, zorder=3)
+        txt = f"+{dv:.1f} pp" if dv > 0 else f"−{abs(dv):.1f} pp"
+        dx = 0.10 if dv >= 0 else -0.10
+        ha = "left" if dv >= 0 else "right"
+        ax_c.text(dv + dx, yi, txt, va="center", ha=ha, fontsize=7.2, fontweight="bold", color=col, path_effects=_halo(2.0), zorder=5)
+
+    ax_c.axvline(0.0, color=ink, lw=1.05, zorder=4)
+    ax_c.text(0.0, 5.58, "Baseline 83.5%", ha="center", va="bottom", fontsize=6.7, color="#334155", style="italic", path_effects=_halo(2.5), zorder=5)
+    ax_c.set_yticks(y_pos)
+    ax_c.set_yticklabels(abl_labels, fontsize=7.5, color=ink)
+    ax_c.set_xlim(-3.35, 2.35)
+    ax_c.set_ylim(-0.62, 5.88)
+    ax_c.set_xticks([-3, -2, -1, 0, 1, 2])
+    ax_c.set_xticklabels(["−3", "−2", "−1", "0", "+1", "+2"])
+    ax_c.set_xlabel("Δ Top-1 Accuracy (pp)", fontsize=8.3, color=ink, labelpad=3.5)
+    _draw_panel_tag(ax_c, "c", "Single-Factor Ablation Impact", x_tag=-0.42)
+
+    # (d) Hierarchical Block-Structured Cosine Distance Matrix
+    cmap_d = LinearSegmentedColormap.from_list("dist_ramp", dist_ramp)
+    im = ax_d.imshow(dist, cmap=cmap_d, vmin=0.0, vmax=1.0, interpolation="nearest", aspect="equal")
+    for s in (29.5, 59.5):
+        ax_d.axhline(s, color="#FFFFFF", lw=1.6, zorder=3)
+        ax_d.axvline(s, color="#FFFFFF", lw=1.6, zorder=3)
+    ax_d.set_xticks([14.5, 44.5, 74.5])
+    ax_d.set_xticklabels(["G1", "G2", "G3"], fontsize=7.8, color=ink)
+    ax_d.set_yticks([14.5, 44.5, 74.5])
+    ax_d.set_yticklabels(["G1", "G2", "G3"], fontsize=7.8, color=ink)
+    ax_d.tick_params(length=0, pad=4)
+    ax_d.set_xlabel("Sentence index (sorted by group)", fontsize=8.2, color=ink, labelpad=4)
+    ax_d.set_ylabel("Sentence index", fontsize=8.2, color=ink, labelpad=4)
+    for sp in ax_d.spines.values():
+        sp.set_visible(True)
+        sp.set_color(spine_color)
+        sp.set_linewidth(lw_sp)
+
+    pos = ax_d.get_position()
+    cax = fig.add_axes([pos.x1 + 0.014, pos.y0 + pos.height * 0.05, 0.015, pos.height * 0.90])
+    cb = fig.colorbar(im, cax=cax)
+    cb.set_ticks([0.0, 0.25, 0.5, 0.75, 1.0])
+    cb.ax.tick_params(labelsize=7.1, length=2.4, width=0.6, color=ink)
+    cb.outline.set_linewidth(0.65)
+    cb.outline.set_edgecolor(spine_color)
+    cb.set_label("Cosine distance", fontsize=7.8, color=ink, labelpad=5.0)
+    _draw_panel_tag(ax_d, "d", "Block-Structured Distance Matrix", x_tag=-0.20)
+
     fig.text(
-        0.5, 0.018,
-        "Synthetic examples. Shaded bands illustrate ±1 SD. Darker cells indicate larger distances.",
-        ha="center", va="bottom", fontsize=6.5, color=PALETTE["slate"], style="italic",
+        0.495, 0.016,
+        "Illustrative synthetic data. Shaded bands show ±1 SD. Darker cells indicate larger cosine distances.",
+        ha="center", va="bottom", fontsize=6.6, color="#64748B", style="italic",
     )
     if save_stem is not None:
         save_figure(fig, save_stem)
@@ -1306,8 +1465,8 @@ def plot_bubble_frontier(
             callout_xy[0], callout_xy[1], callout_text,
             ha="center", va="center",
             fontsize=mpl.rcParams["font.size"] - 0.8,
-            fontweight="bold", color=PALETTE["navy"],
-            bbox=dict(boxstyle="round,pad=0.35", facecolor="#DBEAFE", edgecolor="#93C5FD", lw=0.8),
+            fontweight="bold", color="#1E3348",
+            bbox=dict(boxstyle="round,pad=0.35", facecolor="#EDF2F8", edgecolor="#6E8DB4", lw=0.85),
             zorder=6,
         )
 
@@ -1329,9 +1488,9 @@ def plot_hero_bars(
     ylabel: str = "Accuracy (%)",
     fmt: str = "{:.2f}",
 ) -> None:
-    """Modern CVPR hero + uniform baseline + hatched ablation bar chart (inspired by FMLR Fig. 4b)."""
+    """Modern CVPR hero + uniform baseline + hatched ablation bar chart (LoopMax Fig. 1b craftsmanship)."""
     style_axes(ax, grid_axis="y")
-    ax.grid(True, axis="y", linestyle=":", alpha=0.55, color=PALETTE["grid"])
+    ax.grid(True, axis="y", linestyle="--", linewidth=0.6, alpha=0.75, color="#CBD5E1")
     xs = np.arange(len(labels))
     vals = _vector(values, "values", len(labels))
     if not 0 <= hero_idx < len(labels):
@@ -1340,14 +1499,18 @@ def plot_hero_bars(
 
     for i, (xi, v) in enumerate(zip(xs, vals)):
         if i == hero_idx:
-            ax.bar(xi, v, width=0.56, color=PALETTE["navy"], edgecolor="none", zorder=3)
+            ax.bar(xi, v, width=0.56, color="#2B4C7E", edgecolor="#1F2937", linewidth=0.95, zorder=3)
         elif i in hatch_set:
             ax.bar(
-                xi, v, width=0.56, color="#E9B996", edgecolor="#A45E32",
+                xi, v, width=0.56, color="#E6C2A3", edgecolor="#1F2937",
                 hatch="///", linewidth=0.9, zorder=3,
             )
+            ax.bar(
+                xi, v, width=0.56, color="none", edgecolor="#8B1E29",
+                hatch="///", linewidth=0.0, alpha=0.65, zorder=3.05,
+            )
         else:
-            ax.bar(xi, v, width=0.56, color=PALETTE["sky_bar"], edgecolor="none", zorder=3)
+            ax.bar(xi, v, width=0.56, color="#9AB4D0", edgecolor="#1F2937", linewidth=0.9, zorder=3)
 
         ax.text(
             xi, v + 0.08 * ((ylim[1] - ylim[0]) if ylim else max(vals) * 0.15),
@@ -1355,7 +1518,7 @@ def plot_hero_bars(
             ha="center", va="bottom",
             fontsize=mpl.rcParams["font.size"] - 0.8,
             fontweight="bold" if (i == hero_idx or i in hatch_set) else "normal",
-            color=PALETTE["navy"] if i == hero_idx else ("#8C4B24" if i in hatch_set else PALETTE["charcoal"]),
+            color="#2B4C7E" if i == hero_idx else ("#8B1E29" if i in hatch_set else "#1F2937"),
         )
 
     if delta_annotations:
@@ -1365,11 +1528,11 @@ def plot_hero_bars(
                 xs[idx], vals[idx] + 0.22 * y_span, dtxt,
                 ha="center", va="bottom",
                 fontsize=mpl.rcParams["font.size"] - 0.9,
-                fontweight="bold", color=PALETTE["crimson"],
+                fontweight="bold", color="#8B1E29",
             )
 
     if divider_before is not None and 0 < divider_before < len(labels):
-        ax.axvline(divider_before - 0.5, color=PALETTE["slate"], ls="--", lw=0.85, alpha=0.75, zorder=2)
+        ax.axvline(divider_before - 0.5, color="#64748B", ls="--", lw=0.85, alpha=0.8, zorder=2)
 
     if callout_text and callout_span is not None:
         i0, i1 = callout_span
@@ -1379,8 +1542,8 @@ def plot_hero_bars(
             cx, y_top, callout_text,
             ha="center", va="center",
             fontsize=mpl.rcParams["font.size"] - 0.8,
-            fontweight="bold", color=PALETTE["navy"],
-            bbox=dict(boxstyle="round,pad=0.35", facecolor="#DBEAFE", edgecolor="#93C5FD", lw=0.8),
+            fontweight="bold", color="#1E3348",
+            bbox=dict(boxstyle="round,pad=0.35", facecolor="#EDF2F8", edgecolor="#6E8DB4", lw=0.85),
             zorder=5,
         )
 
@@ -1392,38 +1555,39 @@ def plot_hero_bars(
 
 
 def plot_cvpr_showcase_demo(save_stem: Optional[Path] = None) -> plt.Figure:
-    """3-panel modern CVPR editorial plot showcase (Radar + Bubble Frontier + Hero/Hatched Bars)."""
-    apply_kaiming_style(base_font_size=7.9)
-    fig = plt.figure(figsize=(10.2, 3.65))
+    """3-panel modern editorial plot showcase (Nature/LoopMax Arial style)."""
+    apply_zlab_style(base_font_size=8.1)
+    mpl.rcParams.update({"axes.grid": False, "axes.edgecolor": "#1F2937", "axes.linewidth": 0.85})
+    fig = plt.figure(figsize=(10.2, 3.72))
     gs = fig.add_gridspec(1, 3, width_ratios=[1.12, 1.08, 1.05], wspace=0.30, left=0.04, right=0.985, top=0.81, bottom=0.25)
 
-    # (a) Multi-Benchmark Radar Chart (GUIDE Fig. 1 style)
+    # (a) Multi-Benchmark Radar Chart
     ax_rad = fig.add_subplot(gs[0, 0], projection="polar")
     cats = ["VSI-Bench", "MMSI", "ViewSpatial", "CV-Bench", "ScanRefer", "Scan2Cap"]
     radar_series = [
-        {"name": "Ours (9B)", "values": [64.2, 52.6, 56.6, 84.9, 63.1, 61.2], "color": PALETTE["crimson"], "highlight": True},
-        {"name": "Qwen-VL",   "values": [51.0, 41.2, 42.5, 71.3, 47.0, 46.5], "color": PALETTE["blue"]},
-        {"name": "VLM-3R",    "values": [44.8, 36.4, 48.2, 64.5, 51.4, 39.2], "color": PALETTE["lavender"]},
-        {"name": "Baseline",  "values": [38.2, 31.0, 34.0, 56.2, 35.8, 49.0], "color": PALETTE["amber"]},
+        {"name": "Ours (9B)", "values": [64.2, 52.6, 56.6, 84.9, 63.1, 61.2], "color": "#8B1E29", "highlight": True},
+        {"name": "Qwen-VL",   "values": [51.0, 41.2, 42.5, 71.3, 47.0, 46.5], "color": "#4E79A7"},
+        {"name": "VLM-3R",    "values": [44.8, 36.4, 48.2, 64.5, 51.4, 39.2], "color": "#7D679E"},
+        {"name": "Baseline",  "values": [38.2, 31.0, 34.0, 56.2, 35.8, 49.0], "color": "#C89242"},
     ]
     plot_radar_chart(ax_rad, cats, radar_series, r_min=20, r_max=92, r_ticks=(35, 55, 75, 92), label_pad=1.09)
-    ax_rad.set_title("Multi-Benchmark Profile", pad=22, fontweight="bold", color=PALETTE["charcoal"])
-    ax_rad.text(-0.14, 1.19, "(a)", transform=ax_rad.transAxes, fontsize=9.2, fontweight="bold", color=PALETTE["charcoal"])
+    ax_rad.set_title("Multi-Benchmark Profile", pad=22, fontweight="normal", color="#111827")
+    ax_rad.text(-0.14, 1.19, "(a)", transform=ax_rad.transAxes, fontsize=9.4, fontweight="bold", color="#111827")
     ax_rad.legend(
         loc="upper center", bbox_to_anchor=(0.5, -0.17),
-        ncol=2, frameon=True, facecolor="#F8FAFC", edgecolor=PALETTE["grid"],
-        fontsize=6.6, handlelength=1.4, columnspacing=1.0,
+        ncol=2, frameon=True, facecolor="#F8FAFC", edgecolor="#CBD5E1",
+        fontsize=6.8, handlelength=1.4, columnspacing=1.0,
     )
 
-    # (b) Accuracy-Latency Bubble Frontier (FMLR Fig. 4a style)
+    # (b) Accuracy-Latency Bubble Frontier
     ax_bub = fig.add_subplot(gs[0, 1])
     bub_pts = [
-        {"name": "Ours-8B",    "x": 2.1,  "y": 79.1, "color": PALETTE["navy"], "marker": "*", "size": 195, "hero": True, "label_offset": (9, 1)},
-        {"name": "Visual CoT", "x": 5.2,  "y": 76.4, "color": PALETTE["blue"], "size": 80, "label_offset": (-14, -22), "ha": "center", "leader": True},
-        {"name": "Refine CoT", "x": 7.5,  "y": 76.4, "color": "#5B9BD5", "size": 75, "label_offset": (12, 16), "ha": "left", "leader": True},
-        {"name": "Instruct",   "x": 8.2,  "y": 75.8, "color": PALETTE["amber"], "size": 72, "label_offset": (12, -3), "ha": "left", "leader": True},
-        {"name": "Thinking",   "x": 21.8, "y": 74.0, "color": "#94A3B8", "size": 210, "label_offset": (-2, 19), "ha": "center"},
-        {"name": "LVR-7B",     "x": 3.0,  "y": 72.1, "color": "#64748B", "marker": "s", "size": 44, "label_offset": (8, 0)},
+        {"name": "Ours-8B",    "x": 2.1,  "y": 79.1, "color": "#2B4C7E", "marker": "*", "size": 210, "hero": True, "label_offset": (9, 1)},
+        {"name": "Visual CoT", "x": 5.2,  "y": 76.4, "color": "#4E79A7", "size": 84, "label_offset": (-14, -22), "ha": "center", "leader": True},
+        {"name": "Refine CoT", "x": 7.5,  "y": 76.4, "color": "#6E8DB4", "size": 78, "label_offset": (12, 16), "ha": "left", "leader": True},
+        {"name": "Instruct",   "x": 8.2,  "y": 75.8, "color": "#C89242", "size": 74, "label_offset": (12, -3), "ha": "left", "leader": True},
+        {"name": "Thinking",   "x": 21.8, "y": 74.0, "color": "#94A3B8", "size": 215, "label_offset": (-2, 19), "ha": "center"},
+        {"name": "LVR-7B",     "x": 3.0,  "y": 72.1, "color": "#64748B", "marker": "s", "size": 46, "label_offset": (8, 0)},
     ]
     hero, reference = bub_pts[0], bub_pts[4]
     speedup = reference["x"] / hero["x"]
@@ -1437,13 +1601,14 @@ def plot_cvpr_showcase_demo(save_stem: Optional[Path] = None) -> plt.Figure:
         callout_text=f"{speedup:.1f}× faster, {gain:+.1f} pp",
         callout_xy=(12.2, 72.5),
     )
+    ax_bub.grid(True, linestyle="--", linewidth=0.55, color="#CBD5E1", alpha=0.75)
     ax_bub.set_xlim(0.4, 24.5)
     ax_bub.set_ylim(70.5, 80.7)
     ax_bub.set_xticks([2, 6, 10, 14, 18, 22])
-    ax_bub.set_title("Accuracy–Latency Frontier", pad=9)
+    ax_bub.set_title("Accuracy–Latency Frontier", pad=9, color="#111827")
     add_panel_label(ax_bub, "b", x=-0.16, y=1.06)
 
-    # (c) Hero + Hatched Ablation Bars (FMLR Fig. 4b style)
+    # (c) Hero + Hatched Ablation Bars (LoopMax Fig. 1b craftsmanship)
     ax_bar = fig.add_subplot(gs[0, 2])
     seconds = [0.77, 1.05, 1.04, 1.04]
     bar_labels = [f"{label}\n({sec:.2f}s)" for label, sec in
@@ -1456,13 +1621,13 @@ def plot_cvpr_showcase_demo(save_stem: Optional[Path] = None) -> plt.Figure:
         delta_annotations={4: f"{bar_vals[4] - bar_vals[0]:+.2f} pp"},
         ylim=(68.8, 73.55), ylabel="Macro8 Accuracy (%)", fmt="{:.2f}",
     )
-    ax_bar.set_title("Stopping & Zero-Latent RL", pad=9)
+    ax_bar.set_title("Stopping & Zero-Latent RL", pad=9, color="#111827")
     add_panel_label(ax_bar, "c", x=-0.16, y=1.06)
 
     fig.text(
         0.5, 0.015,
         "Synthetic illustration. Panel (b) compares Ours-8B with Thinking. Accuracy differences are in percentage points.",
-        ha="center", va="bottom", fontsize=6.5, color=PALETTE["slate"], style="italic",
+        ha="center", va="bottom", fontsize=6.6, color="#64748B", style="italic",
     )
     if save_stem is not None:
         save_figure(fig, save_stem)
@@ -1502,7 +1667,11 @@ def plot_scaling_speedup(
     """
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.grid(True, which="major", color="#E5E9F0", lw=0.55)
+    ax.spines["left"].set_color("#1F2937")
+    ax.spines["bottom"].set_color("#1F2937")
+    ax.spines["left"].set_linewidth(0.85)
+    ax.spines["bottom"].set_linewidth(0.85)
+    ax.grid(True, which="major", color="#CBD5E1", lw=0.55, ls="--", alpha=0.75)
     ax.set_axisbelow(True)
 
     y_fn = _logit_pct_fwd if logit_y else (lambda v: np.asarray(v, dtype=float))
@@ -1585,7 +1754,11 @@ def plot_grouped_bars_academic(
     """ACTUS Fig. 4a/5d-style crisp grouped bar chart with steel-navy/sky/slate palette."""
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.grid(True, axis="y", color="#E5E9F0", lw=0.55)
+    ax.spines["left"].set_color("#1F2937")
+    ax.spines["bottom"].set_color("#1F2937")
+    ax.spines["left"].set_linewidth(0.85)
+    ax.spines["bottom"].set_linewidth(0.85)
+    ax.grid(True, axis="y", color="#CBD5E1", lw=0.55, ls="--", alpha=0.75)
     ax.set_axisbelow(True)
 
     ng = len(groups)
@@ -1599,11 +1772,11 @@ def plot_grouped_bars_academic(
         offset = -0.5 * total_w + (i + 0.5) * bw
         vals = _vector(s["values"], "values", ng)
         err = _errors(s["err"], ng) if s.get("err") is not None else None
-        ec = s.get("edge", "#475569" if s["color"].lower() in ("#ffffff", "white") else "none")
+        ec = s.get("edge", "#1F2937")
         ax.bar(
             x + offset, vals, width=bw * 0.88,
-            color=s["color"], edgecolor=ec, linewidth=0.55 if ec != "none" else 0.0,
-            yerr=err, error_kw=dict(ecolor="#334155", elinewidth=0.6, capsize=1.5, capthick=0.55),
+            color=s["color"], edgecolor=ec, linewidth=0.65,
+            yerr=err, error_kw=dict(ecolor="#1F2937", elinewidth=0.65, capsize=1.6, capthick=0.6),
             label=s["name"], zorder=3,
         )
     ax.set_xticks(x)
@@ -1622,7 +1795,11 @@ def plot_stacked_decomp(
     """ACTUS Fig. 5b-style 100% horizontal stacked error-decomposition bar chart."""
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.grid(True, axis="x", color="#E5E9F0", lw=0.5)
+    ax.spines["left"].set_color("#1F2937")
+    ax.spines["bottom"].set_color("#1F2937")
+    ax.spines["left"].set_linewidth(0.85)
+    ax.spines["bottom"].set_linewidth(0.85)
+    ax.grid(True, axis="x", color="#CBD5E1", lw=0.55, ls="--", alpha=0.75)
     ax.set_axisbelow(True)
 
     y = np.arange(len(row_labels))[::-1]
@@ -1639,8 +1816,8 @@ def plot_stacked_decomp(
     for seg in segments:
         raw = np.asarray(seg["values"], dtype=float)
         pct = (raw / totals) * 100.0
-        ax.barh(y, pct, left=left, height=0.52, color=seg["color"], edgecolor="white", linewidth=0.8, label=seg["name"], zorder=3)
-        tcol = seg.get("text_color", "white" if seg["color"].lower() in ("#1b4f72", "#1f2937", "#1b3b6f") else "#1F2937")
+        ax.barh(y, pct, left=left, height=0.52, color=seg["color"], edgecolor="#1F2937", linewidth=0.75, label=seg["name"], zorder=3)
+        tcol = seg.get("text_color", "white" if seg["color"].lower() in ("#1b4f72", "#1f2937", "#1b3b6f", "#2b4c7e", "#4e79a7", "#8b1e29", "#2e3742") else "#1F2937")
         for yi, li, pi in zip(y, left, pct):
             if pi >= 11.0:
                 ax.text(
@@ -1711,7 +1888,7 @@ def plot_radial_metric_bars(
             ang = a0 + bar_pad + (bi + 0.5) * bw
             norm = (v - vmin) / (vmax - vmin)
             bar_h = norm * (outer_r - inner_r)
-            ax.bar(ang, bar_h, width=bw * 0.80, bottom=inner_r, color=col, edgecolor="#334155", linewidth=0.45, zorder=3)
+            ax.bar(ang, bar_h, width=bw * 0.80, bottom=inner_r, color=col, edgecolor="#1F2937", linewidth=0.60, zorder=3)
 
             deg = np.degrees(ang) % 360
             rot = 90 - deg if deg <= 180 else 270 - deg
@@ -1720,9 +1897,9 @@ def plot_radial_metric_bars(
             ax.text(
                 ang, inner_r + bar_h + 0.035, fmt.format(v),
                 rotation=rot, rotation_mode="anchor", ha=ha, va="center",
-                fontsize=mpl.rcParams["font.size"] - 2.2,
+                fontsize=mpl.rcParams["font.size"] - 2.0,
                 fontweight="bold" if is_best else "normal",
-                color="#1D4ED8" if is_best else "#334155",
+                color="#8B1E29" if is_best else "#1F2937",
                 zorder=5,
             )
 
@@ -1730,8 +1907,8 @@ def plot_radial_metric_bars(
         ax.text(
             a_mid, outer_r + 0.36, sec["name"],
             ha="center", va="center",
-            fontsize=mpl.rcParams["font.size"] - 0.85,
-            fontweight="bold", color="#1F2937",
+            fontsize=mpl.rcParams["font.size"] - 0.3,
+            fontweight="bold", color="#111827",
         )
 
 
@@ -1767,8 +1944,12 @@ def plot_dot_whisker_broken(
 
     for ax in (ax1, ax2):
         ax.spines["top"].set_visible(False)
-        ax.grid(True, axis="x", color="#E5E9F0", lw=0.5)
+        ax.spines["bottom"].set_color("#1F2937")
+        ax.spines["bottom"].set_linewidth(0.85)
+        ax.grid(True, axis="x", color="#CBD5E1", lw=0.55, ls="--", alpha=0.75)
         ax.set_axisbelow(True)
+    ax1.spines["left"].set_color("#1F2937")
+    ax1.spines["left"].set_linewidth(0.85)
     ax1.spines["right"].set_visible(False)
     ax2.spines["left"].set_visible(False)
     ax2.spines["right"].set_visible(False)
@@ -1776,28 +1957,24 @@ def plot_dot_whisker_broken(
 
     # Shaded repeat-noise floor on left panel
     if noise_floor is not None:
-        ax1.axvspan(a, b, color="#E2E8F0", alpha=0.65, zorder=0)
-        ax1.text(0.5 * (a + b), len(rows) - 0.14, "noise\nfloor", ha="center", va="bottom", fontsize=5.6, color="#64748B")
+        ax1.axvspan(a, b, color="#F1F5F9", alpha=0.95, zorder=0)
+        ax1.axvline(b, color="#CBD5E1", lw=0.6, ls="--", zorder=0.5)
+        ax1.text(0.5 * (a + b), len(rows) - 0.14, "noise\nfloor", ha="center", va="bottom", fontsize=5.8, color="#4B5563")
 
     ys = np.arange(len(rows))[::-1]
     for yi, row in zip(ys, rows):
-        # Shaded error band from frozen to nominal
         froz = row["frozen"]
         ours, lo, hi = row["ours"], row["lo"], row["hi"]
         true_s = row["true_shift"]
         for ax in (ax1, ax2):
-            # Subtle thick pale baseline span
-            ax.plot([ours, froz], [yi, yi], color="#DCE8F3", lw=5.5, solid_capstyle="butt", zorder=1)
-            # Supplied interval and point estimate
-            ax.plot([lo, hi], [yi, yi], color="#1B4F72", lw=1.25, zorder=3)
-            ax.scatter([ours], [yi], s=26, color="#1B4F72", edgecolor="white", linewidth=0.5, zorder=4)
-            # True shift hollow diamond
-            ax.scatter([true_s], [yi], s=24, marker="D", facecolor="white", edgecolor="#1B4F72", linewidth=0.85, zorder=4)
-            # Frozen gray circle
-            ax.scatter([froz], [yi], s=24, color="#94A3B8", edgecolor="white", linewidth=0.5, zorder=4)
+            ax.plot([ours, froz], [yi, yi], color="#E2EAF4", lw=5.8, solid_capstyle="butt", zorder=1)
+            ax.plot([lo, hi], [yi, yi], color="#2B4C7E", lw=1.35, zorder=3)
+            ax.scatter([ours], [yi], s=28, color="#2B4C7E", edgecolor="white", linewidth=0.6, zorder=4)
+            ax.scatter([true_s], [yi], s=25, marker="D", facecolor="white", edgecolor="#2B4C7E", linewidth=0.95, zorder=4)
+            ax.scatter([froz], [yi], s=26, color="#94A3B8", edgecolor="#1F2937", linewidth=0.55, zorder=4)
         # Right-edge reduction %
         delta = f"{(ours - froz) / froz:+.0%}" if froz > 0 else "n/a"
-        ax2.text(1.03, yi, delta, transform=ax2.get_yaxis_transform(), ha="left", va="center", fontsize=mpl.rcParams["font.size"] - 1.2, fontweight="bold", color="#1B4F72")
+        ax2.text(1.03, yi, delta, transform=ax2.get_yaxis_transform(), ha="left", va="center", fontsize=mpl.rcParams["font.size"] - 1.1, fontweight="bold", color="#8B1E29")
 
     ax1.set_yticks(ys)
     ax1.set_yticklabels([r["label"] for r in rows], fontsize=mpl.rcParams["font.size"] - 1.1)
@@ -1826,29 +2003,39 @@ def plot_pca3d_clean(
     elev: float = 20.0,
     azim: float = -48.0,
 ) -> None:
-    """SADL Fig. 3-style ultra-clean minimal 3D representation geometry scatter."""
+    """Clean minimal 3D representation geometry scatter with subtle ground shadow dots."""
+    all_pts = np.vstack([np.asarray(c["points"], dtype=float) for c in clusters])
+    z_floor = float(all_pts[:, 2].min()) - 0.35
     for c in clusters:
         pts = np.asarray(c["points"], dtype=float)
+        # Soft projected ground shadow dots on bottom plane
+        ax.scatter(
+            pts[:, 0], pts[:, 1], np.full(len(pts), z_floor),
+            s=5.5, color="#334155", alpha=0.14, edgecolor="none", depthshade=False, zorder=1,
+        )
         ax.scatter(
             pts[:, 0], pts[:, 1], pts[:, 2],
-            s=8.5, color=c["color"], alpha=0.78, edgecolor="none", label=c["name"], depthshade=True,
+            s=9.5, color=c["color"], alpha=0.80, edgecolor="none", label=c["name"], depthshade=True, zorder=3,
         )
     ax.view_init(elev=elev, azim=azim)
     for pane in (ax.xaxis.pane, ax.yaxis.pane, ax.zaxis.pane):
         pane.fill = False
         pane.set_edgecolor("#CBD5E1")
         pane.set_linewidth(0.55)
+    ax.zaxis.pane.fill = True
+    ax.zaxis.pane.set_facecolor((0.95, 0.96, 0.98, 0.55))
     for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
         axis._axinfo["grid"]["color"] = (0.86, 0.88, 0.91, 0.85)
         axis._axinfo["grid"]["linewidth"] = 0.45
+    ax.set_zlim(z_floor, float(all_pts[:, 2].max()) + 0.25)
     ax.set_xticklabels([])
     ax.set_yticklabels([])
     ax.set_zticklabels([])
     ax.tick_params(length=0, pad=0)
-    ax.set_xlabel(xlabel, labelpad=-8, fontsize=mpl.rcParams["font.size"] - 1.1)
-    ax.set_ylabel(ylabel, labelpad=-8, fontsize=mpl.rcParams["font.size"] - 1.1)
+    ax.set_xlabel(xlabel, labelpad=-8, fontsize=mpl.rcParams["font.size"] - 0.8, color="#1F2937")
+    ax.set_ylabel(ylabel, labelpad=-8, fontsize=mpl.rcParams["font.size"] - 0.8, color="#1F2937")
     ax.set_zlabel("")
-    ax.text2D(0.03, 0.56, zlabel, transform=ax.transAxes, rotation=90, ha="center", va="center", fontsize=mpl.rcParams["font.size"] - 1.1, color="#1F2937")
+    ax.text2D(0.03, 0.56, zlabel, transform=ax.transAxes, rotation=90, ha="center", va="center", fontsize=mpl.rcParams["font.size"] - 0.8, color="#1F2937")
 
 
 def _threshold_arrow(method, reference, target, unit):
@@ -1866,17 +2053,18 @@ def _threshold_arrow(method, reference, target, unit):
 
 
 def plot_exp_scaling_ebr_demo(save_stem: Optional[Path] = None) -> plt.Figure:
-    """Flagship 2x2 serif/STIX experimental suite modeled on EBR Fig. 4–5 & ACTUS Fig. 4–5."""
-    apply_paper_serif_style(base_font_size=7.9)
-    fig = plt.figure(figsize=(7.55, 4.95))
-    gs = fig.add_gridspec(2, 2, hspace=0.45, wspace=0.30, left=0.085, right=0.97, top=0.88, bottom=0.115)
+    """Flagship 2x2 experimental suite (Nature/LoopMax Arial sans-serif style)."""
+    apply_zlab_style(base_font_size=8.0)
+    mpl.rcParams.update({"axes.grid": False, "axes.edgecolor": "#1F2937", "axes.linewidth": 0.85})
+    fig = plt.figure(figsize=(7.65, 5.05))
+    gs = fig.add_gridspec(2, 2, hspace=0.46, wspace=0.30, left=0.085, right=0.97, top=0.88, bottom=0.115)
 
     # (a) Test-time iteration scaling
     ax_a = fig.add_subplot(gs[0, 0])
     s_iter = [
-        {"name": "Ours (EBR)", "x": [8, 16, 32, 64], "y": [92.1, 96.4, 98.7, 99.4], "err": [0.7, 0.5, 0.3, 0.2], "color": "#1B4F72", "marker": "o", "hero": True},
-        {"name": "EqR",        "x": [8, 16, 32, 64], "y": [80.2, 86.2, 90.4, 92.8], "err": [1.8, 1.3, 1.0, 0.8], "color": "#3498DB", "marker": "D", "ls": "-"},
-        {"name": "GRAM",       "x": [8, 16, 32],     "y": [80.8, 86.8, 90.9],       "err": [1.6, 1.4, 1.1],      "color": "#5DADE2", "marker": "^", "ls": "--"},
+        {"name": "Ours (EBR)", "x": [8, 16, 32, 64], "y": [92.1, 96.4, 98.7, 99.4], "err": [0.7, 0.5, 0.3, 0.2], "color": "#2B4C7E", "marker": "o", "hero": True},
+        {"name": "EqR",        "x": [8, 16, 32, 64], "y": [80.2, 86.2, 90.4, 92.8], "err": [1.8, 1.3, 1.0, 0.8], "color": "#4E79A7", "marker": "D", "ls": "-"},
+        {"name": "GRAM",       "x": [8, 16, 32],     "y": [80.8, 86.8, 90.9],       "err": [1.6, 1.4, 1.1],      "color": "#7EA1C4", "marker": "^", "ls": "--"},
         {"name": "TRM",        "x": [8, 16, 32, 128, 320], "y": [79.2, 83.8, 86.5, 90.2, 92.1], "err": [1.5, 1.2, 1.1, 1.1, 1.0], "color": "#64748B", "marker": "s", "ls": "--"},
     ]
     plot_scaling_speedup(
@@ -1885,17 +2073,17 @@ def plot_exp_scaling_ebr_demo(save_stem: Optional[Path] = None) -> plt.Figure:
         x_ticks=[8, 16, 32, 64, 128, 320], xlabel="Iterations", ylabel="Exact accuracy (%)",
     )
     ax_a.set_ylim(75, 101.8)
-    ax_a.set_title("(a) Test-time iteration scaling", fontweight="bold", pad=6)
+    ax_a.set_title("(a) Test-time iteration scaling", fontweight="normal", color="#111827", pad=6)
     handles_a, labels_a = ax_a.get_legend_handles_labels()
-    fig.legend(handles_a, labels_a, loc="upper center", bbox_to_anchor=(0.292, 0.982), ncol=4, frameon=False, columnspacing=0.95, handletextpad=0.35, fontsize=7.0)
+    fig.legend(handles_a, labels_a, loc="upper center", bbox_to_anchor=(0.292, 0.982), ncol=4, frameon=False, columnspacing=0.95, handletextpad=0.35, fontsize=7.2)
 
     # (b) Inference compute scaling with nonlinear logit y-axis
     ax_b = fig.add_subplot(gs[0, 1])
     s_comp = [
-        {"name": "Ours (stop)", "x": [0.46, 0.50, 0.56, 0.62], "y": [99.66, 99.82, 99.90, 99.90], "err": [0.08, 0.06, 0.05, 0.05], "color": "#1B4F72", "marker": "o", "hero": True},
-        {"name": "Ours (fix)",  "x": [0.46, 0.80, 1.5, 2.8, 5.2], "y": [99.64, 99.72, 99.82, 99.88, 99.91], "err": [0.07, 0.06, 0.05, 0.05, 0.05], "color": "#2E86C1", "marker": "o", "ls": "-"},
-        {"name": "EqR",         "x": [210.0], "y": [99.78], "color": "#3498DB", "marker": "D"},
-        {"name": "GRAM",        "x": [4.6, 9.5, 18.0, 42.0], "y": [92.8, 94.8, 95.3, 95.6], "err": [1.5, 1.3, 1.1, 1.0], "color": "#7FB3D5", "marker": "^", "ls": "--"},
+        {"name": "Ours (stop)", "x": [0.46, 0.50, 0.56, 0.62], "y": [99.66, 99.82, 99.90, 99.90], "err": [0.08, 0.06, 0.05, 0.05], "color": "#2B4C7E", "marker": "o", "hero": True},
+        {"name": "Ours (fix)",  "x": [0.46, 0.80, 1.5, 2.8, 5.2], "y": [99.64, 99.72, 99.82, 99.88, 99.91], "err": [0.07, 0.06, 0.05, 0.05, 0.05], "color": "#4E79A7", "marker": "o", "ls": "-"},
+        {"name": "EqR",         "x": [210.0], "y": [99.78], "color": "#6E8DB4", "marker": "D"},
+        {"name": "GRAM",        "x": [4.6, 9.5, 18.0, 42.0], "y": [92.8, 94.8, 95.3, 95.6], "err": [1.5, 1.3, 1.1, 1.0], "color": "#7EA1C4", "marker": "^", "ls": "--"},
         {"name": "TRM",         "x": [0.9, 3.2, 7.6], "y": [89.4, 90.2, 91.5], "err": [0.8, 0.9, 0.9], "color": "#64748B", "marker": "s", "ls": "--"},
     ]
     plot_scaling_speedup(
@@ -1905,66 +2093,68 @@ def plot_exp_scaling_ebr_demo(save_stem: Optional[Path] = None) -> plt.Figure:
         x_ticks=[0.5, 1, 2, 5, 10, 20, 50, 200], xlabel="TFLOPs per puzzle", ylabel="Exact accuracy (%)",
     )
     handles_b, labels_b = ax_b.get_legend_handles_labels()
-    fig.legend(handles_b, labels_b, loc="upper center", bbox_to_anchor=(0.78, 0.982),
-               ncol=5, frameon=False, columnspacing=0.75, handletextpad=0.3, fontsize=6.7)
+    fig.legend(handles_b, labels_b, loc="upper center", bbox_to_anchor=(0.77, 0.982),
+               ncol=5, frameon=False, columnspacing=0.68, handletextpad=0.28, fontsize=6.7)
     ax_b.set_xlim(0.32, 320)
-    ax_b.set_title("(b) Inference compute (logit scale)", fontweight="bold", pad=6)
+    ax_b.set_title("(b) Inference compute (logit scale)", fontweight="normal", color="#111827", pad=6)
 
-    # (c) ACTUS Fig. 4a: Multi-environment grouped bars
+    # (c) Multi-environment grouped bars with crisp dark outlines
     ax_c = fig.add_subplot(gs[1, 0])
     groups = ["<0.6", "0.6–1.3", "≥1.3", "0.6–1.3 ", "≥1.3 "]
     g_series = [
-        {"name": "Shift score (Ours)", "color": "#1B4F72", "values": [0.71, 0.96, 1.00, 0.89, 0.99], "err": [0.05, 0.02, 0.00, 0.03, 0.01]},
+        {"name": "Shift score (Ours)", "color": "#2B4C7E", "values": [0.71, 0.96, 1.00, 0.89, 0.99], "err": [0.05, 0.02, 0.00, 0.03, 0.01]},
         {"name": "Residual energy",    "color": "#94A3B8", "values": [0.49, 0.62, 0.78, 0.56, 0.74], "err": [0.06, 0.05, 0.04, 0.05, 0.04]},
-        {"name": "Learned (held-out)", "color": "#5DADE2", "values": [0.64, 0.81, 0.92, 0.71, 0.86], "err": [0.06, 0.04, 0.02, 0.04, 0.03]},
+        {"name": "Learned (held-out)", "color": "#7EA1C4", "values": [0.64, 0.81, 0.92, 0.71, 0.86], "err": [0.06, 0.04, 0.02, 0.04, 0.03]},
         {"name": "Learned (in-dist.)", "color": "#FFFFFF", "values": [0.69, 0.90, 0.98, 0.84, 0.95], "err": [0.04, 0.03, 0.01, 0.03, 0.02]},
     ]
-    plot_grouped_bars_academic(ax_c, groups, g_series, ylabel="AUROC", ylim=(0.35, 1.21))
-    ax_c.axvline(2.5, color="#CBD5E1", lw=0.75, ls="--")
-    ax_c.text(1.0, -0.155, "PushT", ha="center", va="top", transform=ax_c.get_xaxis_transform(), fontsize=7.0, color="#475569", fontweight="bold")
-    ax_c.text(3.5, -0.155, "Cube", ha="center", va="top", transform=ax_c.get_xaxis_transform(), fontsize=7.0, color="#475569", fontweight="bold")
-    ax_c.legend(loc="upper center", bbox_to_anchor=(0.5, 1.015), ncol=2, frameon=False, fontsize=6.2, columnspacing=0.9, handletextpad=0.35)
-    ax_c.set_title("(c) Detection by shift Fisher norm", fontweight="bold", pad=6)
+    plot_grouped_bars_academic(ax_c, groups, g_series, ylabel="AUROC", ylim=(0.35, 1.22))
+    ax_c.axvline(2.5, color="#64748B", lw=0.8, ls="--")
+    ax_c.text(1.0, -0.155, "PushT", ha="center", va="top", transform=ax_c.get_xaxis_transform(), fontsize=7.3, color="#1F2937", fontweight="bold")
+    ax_c.text(3.5, -0.155, "Cube", ha="center", va="top", transform=ax_c.get_xaxis_transform(), fontsize=7.3, color="#1F2937", fontweight="bold")
+    ax_c.legend(loc="upper center", bbox_to_anchor=(0.5, 1.015), ncol=2, frameon=False, fontsize=6.4, columnspacing=0.9, handletextpad=0.35)
+    ax_c.set_title("(c) Detection by shift Fisher norm", fontweight="normal", color="#111827", pad=6)
 
-    # (d) Split right panel: ACTUS Fig. 5b stacked recovery + calibration scatter
+    # (d) Split right panel: stacked recovery + calibration scatter
     sub_d = gs[1, 1].subgridspec(2, 1, height_ratios=[1.0, 1.38], hspace=0.58)
     ax_d1 = fig.add_subplot(sub_d[0, 0])
     plot_stacked_decomp(
         ax_d1,
         row_labels=["Cube", "PushT"],
         segments=[
-            {"name": "Recovered", "values": [5.4, 21.2], "color": "#1B4F72"},
-            {"name": r"$L_{\mathrm{est}}$", "values": [2.7, 0.4], "color": "#F5B041"},
-            {"name": r"$L_{\mathrm{lat}}$", "values": [5.3, 0.3], "color": "#7F8C8D"},
-            {"name": r"$L_{\mathrm{box}}$", "values": [0.8, 0.4], "color": "#1F2937"},
+            {"name": "Recovered", "values": [5.4, 21.2], "color": "#2B4C7E"},
+            {"name": r"$L_{\mathrm{est}}$", "values": [2.7, 0.4], "color": "#D9A756"},
+            {"name": r"$L_{\mathrm{lat}}$", "values": [5.3, 0.3], "color": "#8C99A6"},
+            {"name": r"$L_{\mathrm{box}}$", "values": [0.8, 0.4], "color": "#2E3742"},
         ],
         xlabel="Share of shift loss (%)",
     )
-    ax_d1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.03), ncol=4, frameon=False, fontsize=6.1, columnspacing=0.75, handletextpad=0.3)
-    ax_d1.set_title("(d) Loss decomposition & calibration", fontweight="bold", pad=19)
+    ax_d1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.04), ncol=4, frameon=False, fontsize=6.4, columnspacing=0.75, handletextpad=0.3)
+    ax_d1.set_title("(d) Loss decomposition & calibration", fontweight="normal", color="#111827", pad=19)
 
     ax_d2 = fig.add_subplot(sub_d[1, 0])
     rng = np.random.default_rng(11)
     pred = np.linspace(0.54, 0.99, 26)
     meas = np.clip(pred + rng.normal(0, 0.045, size=len(pred)), 0.50, 1.0)
-    ax_d2.plot([0.5, 1.0], [0.5, 1.0], color="#475569", lw=0.7, ls="--", zorder=1)
-    ax_d2.scatter(pred, meas, s=13, color="#1B4F72", alpha=0.82, edgecolor="white", linewidth=0.35, zorder=3)
+    ax_d2.plot([0.5, 1.0], [0.5, 1.0], color="#4B5563", lw=0.8, ls="--", zorder=1)
+    ax_d2.scatter(pred, meas, s=16, color="#2B4C7E", alpha=0.88, edgecolor="#FFFFFF", linewidth=0.45, zorder=3)
     r = np.corrcoef(pred, meas)[0, 1]
-    ax_d2.text(0.95, 0.57, f"$r = {r:.2f}$", ha="right", va="bottom", fontsize=7.0, color="#1F2937")
+    ax_d2.text(0.95, 0.57, f"$r = {r:.2f}$", ha="right", va="bottom", fontsize=7.4, color="#111827")
     ax_d2.set_xlim(0.49, 1.02)
     ax_d2.set_ylim(0.49, 1.02)
     ax_d2.set_yticks([0.5, 0.75, 1.0])
     ax_d2.set_xticks([0.5, 0.75, 1.0])
     ax_d2.spines["top"].set_visible(False)
     ax_d2.spines["right"].set_visible(False)
-    ax_d2.grid(True, color="#E5E9F0", lw=0.5)
+    ax_d2.spines["left"].set_color("#1F2937")
+    ax_d2.spines["bottom"].set_color("#1F2937")
+    ax_d2.grid(True, color="#CBD5E1", lw=0.55, ls="--", alpha=0.75)
     ax_d2.set_xlabel("Predicted AUROC", labelpad=1.5)
     ax_d2.set_ylabel("Measured", labelpad=2.0)
 
     fig.text(
         0.5, 0.012,
         "Synthetic data. Ratios use the lowest sampled cost meeting each target for EqR vs EBR (a) or Ours-stop (b).",
-        ha="center", va="bottom", fontsize=6.4, color="#64748B", style="italic",
+        ha="center", va="bottom", fontsize=6.5, color="#64748B", style="italic",
     )
     if save_stem is not None:
         save_figure(fig, save_stem)
@@ -1972,15 +2162,16 @@ def plot_exp_scaling_ebr_demo(save_stem: Optional[Path] = None) -> plt.Figure:
 
 
 def plot_exp_radial_multimodal_demo(save_stem: Optional[Path] = None) -> plt.Figure:
-    """Flagship 3-panel serif/STIX suite: Radial Metric Bars + 3D PCA + Broken Dot-Whisker."""
-    apply_paper_serif_style(base_font_size=7.9)
-    fig = plt.figure(figsize=(10.5, 3.65))
+    """Flagship 3-panel multimodal suite (Nature/LoopMax Arial sans-serif style)."""
+    apply_zlab_style(base_font_size=8.0)
+    mpl.rcParams.update({"axes.grid": False, "axes.edgecolor": "#1F2937", "axes.linewidth": 0.85})
+    fig = plt.figure(figsize=(10.5, 3.72))
     gs = fig.add_gridspec(1, 3, width_ratios=[1.18, 0.92, 1.18], wspace=0.32, left=0.04, right=0.98, top=0.78, bottom=0.17)
 
-    # (a) AuEmoChat Fig. 3: Circular multi-metric radial bar chart
+    # (a) Circular multi-metric radial bar chart
     ax_r = fig.add_subplot(gs[0, 0], projection="polar")
     rate_labels = ["0%", "15%", "30%", "45%", "60%", "75%"]
-    rate_colors = ["#CFA5A5", "#D2C3DC", "#B6D2E4", "#C2D8C0", "#DCD9B5", "#E8C99E"]
+    rate_colors = ["#4E79A7", "#7BA0C2", "#A9C2DA", "#C7DBC9", "#E5D5B2", "#D49B9B"]
     sectors = [
         {"name": "EmoACC (↑)",   "values": [58.68, 59.27, 61.04, 60.21, 59.44, 58.93], "vmin": 58.0, "vmax": 61.6, "best_mode": "max", "fmt": "{:.2f}"},
         {"name": "MCD (↓)",      "values": [6.885, 6.893, 6.847, 6.933, 6.947, 6.937], "vmin": 6.80, "vmax": 7.00, "best_mode": "min", "fmt": "{:.3f}"},
@@ -1989,27 +2180,28 @@ def plot_exp_radial_multimodal_demo(save_stem: Optional[Path] = None) -> plt.Fig
         {"name": "AuEmoACC (↑)", "values": [24.18, 25.17, 27.54, 28.71, 28.14, 26.98], "vmin": 23.5, "vmax": 29.4, "best_mode": "max", "fmt": "{:.2f}"},
     ]
     plot_radial_metric_bars(ax_r, sectors, rate_labels, rate_colors, inner_r=0.34, outer_r=0.88)
-    ax_r.set_title("(a) Token merging rate across 5 metrics", fontweight="bold", pad=22)
-    swatches = [mpl.patches.Patch(facecolor=c, edgecolor="#334155", linewidth=0.5, label=l) for c, l in zip(rate_colors, rate_labels)]
-    ax_r.legend(handles=swatches, loc="lower center", bbox_to_anchor=(0.5, 1.04), ncol=6, frameon=False, fontsize=6.2, handlelength=1.1, columnspacing=0.65, handletextpad=0.3)
+    ax_r.set_title("(a) Token merging rate across 5 metrics", fontweight="normal", color="#111827", pad=22)
+    swatches = [mpl.patches.Patch(facecolor=c, edgecolor="#1F2937", linewidth=0.55, label=l) for c, l in zip(rate_colors, rate_labels)]
+    ax_r.legend(handles=swatches, loc="lower center", bbox_to_anchor=(0.5, 1.04), ncol=6, frameon=False, fontsize=6.4, handlelength=1.1, columnspacing=0.65, handletextpad=0.3)
 
-    # (b) SADL Fig. 3: Minimal 3D shared PCA representation geometry
+    # (b) Minimal 3D shared PCA representation geometry with projected ground shadows
     ax_3d = fig.add_subplot(gs[0, 1], projection="3d")
     rng = np.random.default_rng(23)
+    nat_pal = ["#4E79A7", "#B84A52", "#558B6E", "#C89242", "#7D679E", "#568B91"]
     cls_specs = [
-        ("Dog",       MORANDI_PALETTES["rose_sage"][3], [ 1.1,  0.4,  0.6]),
-        ("Cat",       MORANDI_PALETTES["rose_sage"][0], [ 0.7, -0.8,  0.3]),
-        ("Zebra",     MORANDI_PALETTES["rose_sage"][2], [-0.9,  0.8,  0.5]),
-        ("Airliner",  MORANDI_PALETTES["rose_sage"][1], [-0.8, -0.6, -0.8]),
-        ("Submarine", MORANDI_PALETTES["rose_sage"][4], [ 0.2,  0.9, -0.7]),
-        ("Daisy",     MORANDI_PALETTES["rose_sage"][5], [ 0.4, -0.2, -0.1]),
+        ("Dog",       nat_pal[0], [ 1.1,  0.4,  0.6]),
+        ("Cat",       nat_pal[1], [ 0.7, -0.8,  0.3]),
+        ("Zebra",     nat_pal[2], [-0.9,  0.8,  0.5]),
+        ("Airliner",  nat_pal[3], [-0.8, -0.6, -0.8]),
+        ("Submarine", nat_pal[4], [ 0.2,  0.9, -0.7]),
+        ("Daisy",     nat_pal[5], [ 0.4, -0.2, -0.1]),
     ]
-    clusters = [{"name": n, "color": col, "points": rng.normal(loc=mu, scale=0.36, size=(28, 3))} for n, col, mu in cls_specs]
+    clusters = [{"name": n, "color": col, "points": rng.normal(loc=mu, scale=0.34, size=(65, 3))} for n, col, mu in cls_specs]
     plot_pca3d_clean(ax_3d, clusters, xlabel="PC1", ylabel="PC2", zlabel="PC3")
-    ax_3d.set_title("(b) 3D representation geometry", fontweight="bold", pad=8)
-    ax_3d.legend(loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=3, frameon=False, fontsize=6.3, handletextpad=0.2, columnspacing=0.8, markerscale=1.15)
+    ax_3d.set_title("(b) 3D representation geometry", fontweight="normal", color="#111827", pad=8)
+    ax_3d.legend(loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=3, frameon=False, fontsize=6.6, handletextpad=0.25, columnspacing=0.85, markerscale=1.15)
 
-    # (c) ACTUS Fig. 6b: Broken-axis median and illustrative intervals
+    # (c) Broken-axis median and illustrative intervals
     dw_rows = [
         {"label": "base 10° · run 1", "ours": 4.2, "lo": 2.9, "hi": 5.8, "true_shift": 3.5, "frozen": 36.2},
         {"label": "base 10° · run 2", "ours": 5.6, "lo": 4.1, "hi": 7.6, "true_shift": 4.8, "frozen": 36.8},
@@ -2020,18 +2212,18 @@ def plot_exp_radial_multimodal_demo(save_stem: Optional[Path] = None) -> plt.Fig
     ]
     ax_dw1, ax_dw2 = plot_dot_whisker_broken(fig, gs[0, 2], dw_rows, xlim_left=(0.0, 15.8), xlim_right=(33.5, 41.2), noise_floor=(0.0, 1.8), xlabel="Median paired reach error (mm)")
     dw_leg = [
-        mpl.lines.Line2D([], [], color="#94A3B8", marker="o", ls="none", ms=4.2, label="frozen"),
-        mpl.lines.Line2D([], [], color="#1B4F72", marker="o", ls="none", ms=4.2, label="Ours (range)"),
-        mpl.lines.Line2D([], [], color="#1B4F72", marker="D", mfc="white", ls="none", ms=4.0, label="true shift"),
+        mpl.lines.Line2D([], [], color="#94A3B8", mec="#1F2937", mew=0.55, marker="o", ls="none", ms=4.6, label="frozen"),
+        mpl.lines.Line2D([], [], color="#2B4C7E", marker="o", ls="none", ms=4.6, label="Ours (range)"),
+        mpl.lines.Line2D([], [], color="#2B4C7E", marker="D", mfc="white", ls="none", ms=4.2, label="true shift"),
     ]
-    fig.legend(handles=dw_leg, loc="lower center", bbox_to_anchor=(0.825, 0.805), ncol=3, frameon=False, fontsize=6.2, columnspacing=0.9, handletextpad=0.25)
-    fig.text(0.825, 0.895, "(c) Real-arm reach error (broken axis)", ha="center", va="bottom", fontsize=8.4, fontweight="bold", color="#1F2937")
+    fig.legend(handles=dw_leg, loc="lower center", bbox_to_anchor=(0.825, 0.805), ncol=3, frameon=False, fontsize=6.5, columnspacing=0.9, handletextpad=0.25)
+    fig.text(0.825, 0.895, "(c) Real-arm reach error (broken axis)", ha="center", va="bottom", fontsize=8.8, fontweight="normal", color="#111827")
     _ = ax_dw1, ax_dw2
 
     fig.text(
         0.5, 0.012,
         "Synthetic illustrations. Whiskers show supplied example intervals. Percent changes use the frozen reference.",
-        ha="center", va="bottom", fontsize=6.4, color="#64748B", style="italic",
+        ha="center", va="bottom", fontsize=6.5, color="#64748B", style="italic",
     )
     if save_stem is not None:
         save_figure(fig, save_stem)
@@ -2043,52 +2235,45 @@ def plot_exp_radial_multimodal_demo(save_stem: Optional[Path] = None) -> plt.Fig
 # =============================================================================
 
 def draw_subspace_projection_diagram(ax: plt.Axes) -> None:
-    """ACTUS Fig. 2(a)-style 3D linear-algebra projection schematic with framed equations."""
+    """LoopMax / TikZ-style 3D linear-algebra projection schematic with framed equations."""
     ax.set_xlim(0, 10)
     ax.set_ylim(0, 7.2)
     ax.set_aspect("equal")
     ax.axis("off")
 
-    # Framed formula badges at top
-    ax.add_patch(mpl.patches.FancyBboxPatch((0.35, 5.55), 3.35, 1.30, boxstyle="round,pad=0,rounding_size=0.14", facecolor="#F4F6F9", edgecolor="#64748B", lw=0.8))
-    ax.text(2.02, 6.20, r"$E = \|r_t\|_{\Sigma^{-1}}^2$", ha="center", va="center", fontsize=8.4, color="#1F2937")
-    ax.text(6.65, 6.32, r"length: $\propto \|\delta\|^2$", ha="center", va="center", fontsize=7.6, color="#475569")
+    # Framed formula badges at top (warm parchment + cool ice)
+    ax.add_patch(mpl.patches.FancyBboxPatch((0.35, 5.55), 3.45, 1.30, boxstyle="round,pad=0,rounding_size=0.14", facecolor="#FAF6EC", edgecolor="#1F2937", lw=0.9))
+    ax.text(2.08, 6.20, r"$E = \|r_t\|_{\Sigma^{-1}}^2$", ha="center", va="center", fontsize=8.8, color="#111827")
+    ax.text(6.85, 6.25, r"length: $\propto \|\delta\|^2$", ha="center", va="center", fontsize=8.0, color="#4B5563")
 
-    ax.add_patch(mpl.patches.FancyBboxPatch((0.35, 4.15), 3.70, 1.05, boxstyle="round,pad=0,rounding_size=0.14", facecolor="#EBF3FC", edgecolor="#1B4F72", lw=0.85))
-    ax.text(2.20, 4.68, r"$s_t = J_t^\top \Sigma^{-1} r_t$", ha="center", va="center", fontsize=8.6, color="#1B4F72")
-    ax.text(7.05, 4.68, r"projection: $\propto \delta$", ha="center", va="center", fontsize=7.6, color="#1B4F72")
+    ax.add_patch(mpl.patches.FancyBboxPatch((0.35, 4.10), 3.80, 1.08, boxstyle="round,pad=0,rounding_size=0.14", facecolor="#EDF2F8", edgecolor="#2B4C7E", lw=0.95))
+    ax.text(2.25, 4.64, r"$s_t = J_t^\top \Sigma^{-1} r_t$", ha="center", va="center", fontsize=9.0, color="#2B4C7E")
+    ax.text(7.05, 4.64, r"projection: $\propto \delta$", ha="center", va="center", fontsize=8.0, color="#2B4C7E")
 
-    # Translucent blue parallelogram representing span(J_t)
+    # Translucent steel-blue parallelogram representing span(J_t)
     plane = np.array([[0.9, 0.9], [6.6, 0.9], [9.2, 2.9], [3.5, 2.9]])
-    ax.add_patch(mpl.patches.Polygon(plane, closed=True, facecolor="#DCEEFF", edgecolor="#1B4F72", lw=0.9, alpha=0.65, zorder=1))
-    # Subtle grid line inside plane
-    ax.plot([2.2, 7.9], [1.9, 1.9], color="#7FB3D5", lw=0.55, ls=":", zorder=1.2)
-    ax.plot([3.75, 6.35], [0.9, 2.9], color="#7FB3D5", lw=0.55, ls=":", zorder=1.2)
-    ax.text(8.75, 0.56, r"$\mathrm{span}(J_t)$", ha="right", va="center", fontsize=7.8, color="#1B4F72")
+    ax.add_patch(mpl.patches.Polygon(plane, closed=True, facecolor="#DCE6F2", edgecolor="#4E79A7", lw=0.95, alpha=0.68, zorder=1))
+    ax.plot([2.2, 7.9], [1.9, 1.9], color="#7EA1C4", lw=0.55, ls=":", zorder=1.2)
+    ax.plot([3.75, 6.35], [0.9, 2.9], color="#7EA1C4", lw=0.55, ls=":", zorder=1.2)
+    ax.text(8.75, 0.56, r"$\mathrm{span}(J_t)$", ha="right", va="center", fontsize=8.2, color="#2B4C7E")
 
-    # Origin inside plane
     ox, oy = 3.25, 1.25
-    # Basis vectors J_t G_1, J_t G_2
-    ax.annotate("", xy=(4.7, 1.25), xytext=(ox, oy), arrowprops=dict(arrowstyle="-|>", color="#1B4F72", lw=1.0, mutation_scale=7.5))
-    ax.text(4.32, 1.09, r"$J_t G_1$", fontsize=6.7, color="#1B4F72", ha="center", va="center")
-    ax.annotate("", xy=(4.1, 2.08), xytext=(ox, oy), arrowprops=dict(arrowstyle="-|>", color="#1B4F72", lw=1.0, mutation_scale=7.5))
-    ax.text(3.26, 2.04, r"$J_t G_2$", fontsize=6.7, color="#1B4F72", ha="right", va="center")
+    ax.annotate("", xy=(4.75, 1.25), xytext=(ox, oy), arrowprops=dict(arrowstyle="-|>", color="#2B4C7E", lw=1.05, mutation_scale=7.8))
+    ax.text(4.82, 1.15, r"$J_t G_1$", fontsize=7.2, color="#2B4C7E", ha="left", va="top")
+    ax.annotate("", xy=(4.12, 2.10), xytext=(ox, oy), arrowprops=dict(arrowstyle="-|>", color="#2B4C7E", lw=1.05, mutation_scale=7.8))
+    ax.text(3.15, 2.12, r"$J_t G_2$", fontsize=7.2, color="#2B4C7E", ha="right", va="center")
 
-    # In-plane shift vector J_t delta (crimson)
     sx, sy = 6.95, 2.25
-    ax.annotate("", xy=(sx, sy), xytext=(ox, oy), arrowprops=dict(arrowstyle="-|>", color="#C0392B", lw=1.55, mutation_scale=9.0), zorder=4)
-    ax.text(5.78, 1.56, r"$J_t \delta$", fontsize=8.8, fontweight="bold", color="#C0392B", ha="center")
+    ax.annotate("", xy=(sx, sy), xytext=(ox, oy), arrowprops=dict(arrowstyle="-|>", color="#8B1E29", lw=1.6, mutation_scale=9.2), zorder=4)
+    ax.text(5.95, 1.48, r"$J_t \delta$", fontsize=9.2, fontweight="bold", color="#8B1E29", ha="center")
 
-    # Orthogonal model error epsilon_t rising vertically from tip of J_t delta
     rx, ry = sx, 4.02
-    ax.annotate("", xy=(rx, ry), xytext=(sx, sy), arrowprops=dict(arrowstyle="-|>", color="#475569", lw=1.15, ls="--", mutation_scale=7.5), zorder=4)
-    ax.text(6.62, 3.16, r"$\varepsilon_t$", fontsize=8.4, color="#334155", ha="right")
-    # Crisp right-angle symbol
-    ax.plot([sx - 0.28, sx - 0.28, sx], [sy, sy + 0.28, sy + 0.28], color="#475569", lw=0.7, zorder=3)
+    ax.annotate("", xy=(rx, ry), xytext=(sx, sy), arrowprops=dict(arrowstyle="-|>", color="#4B5563", lw=1.15, ls="--", mutation_scale=7.6), zorder=4)
+    ax.text(6.60, 3.16, r"$\varepsilon_t$", fontsize=8.8, color="#334155", ha="right")
+    ax.plot([sx - 0.28, sx - 0.28, sx], [sy, sy + 0.28, sy + 0.28], color="#4B5563", lw=0.75, zorder=3)
 
-    # Resultant residual r_t (dark navy)
-    ax.annotate("", xy=(rx, ry), xytext=(ox, oy), arrowprops=dict(arrowstyle="-|>", color="#1F2937", lw=1.4, mutation_scale=8.5), zorder=5)
-    ax.text(4.82, 3.00, r"$r_t$", fontsize=8.6, fontweight="bold", color="#1F2937", ha="center")
+    ax.annotate("", xy=(rx, ry), xytext=(ox, oy), arrowprops=dict(arrowstyle="-|>", color="#111827", lw=1.45, mutation_scale=8.6), zorder=5)
+    ax.text(4.78, 3.04, r"$r_t$", fontsize=9.0, fontweight="bold", color="#111827", ha="center")
 
 
 def plot_streaming_alarm(
@@ -2111,29 +2296,31 @@ def plot_streaming_alarm(
     for ax in (ax1, ax2):
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
-        ax.grid(True, color="#E5E9F0", lw=0.5)
+        ax.spines["left"].set_color("#1F2937")
+        ax.spines["bottom"].set_color("#1F2937")
+        ax.spines["left"].set_linewidth(0.85)
+        ax.spines["bottom"].set_linewidth(0.85)
+        ax.grid(True, color="#CBD5E1", lw=0.55, ls="--", alpha=0.75)
         ax.set_axisbelow(True)
-        ax.axvline(shift_t, color="#C0392B", lw=0.9, ls=":", zorder=2)
+        ax.axvline(shift_t, color="#8B1E29", lw=1.0, ls=":", zorder=2)
 
-    # Top: test statistic Lambda_t
-    ax1.axhline(threshold, color="#475569", lw=0.8, ls="--", zorder=2)
-    ax1.plot(t, stat, color="#1B4F72", lw=1.25, zorder=3)
+    ax1.axhline(threshold, color="#4B5563", lw=0.85, ls="--", zorder=2)
+    ax1.plot(t, stat, color="#2B4C7E", lw=1.35, zorder=3)
     ai = int(np.argmin(np.abs(t - alarm_t)))
-    ax1.scatter([t[ai]], [stat[ai]], s=34, facecolor="white", edgecolor="#C0392B", linewidth=1.25, zorder=5)
-    ax1.text(t[ai] + 3.0, stat[ai] + 3.5, "alarm", fontsize=6.8, color="#C0392B", fontweight="bold")
-    ax1.text(t[-1] - 2, threshold + 1.8, r"$h$", fontsize=7.0, color="#475569", ha="right")
-    ax1.set_ylabel(r"$\Lambda_t$", fontsize=8.4)
+    ax1.scatter([t[ai]], [stat[ai]], s=38, facecolor="white", edgecolor="#8B1E29", linewidth=1.35, zorder=5)
+    ax1.text(t[ai] + 3.2, stat[ai] + 3.5, "alarm", fontsize=7.2, color="#8B1E29", fontweight="bold")
+    ax1.text(t[-1] - 2, threshold + 1.8, r"$h$", fontsize=7.4, color="#4B5563", ha="right")
+    ax1.set_ylabel(r"$\Lambda_t$", fontsize=8.8)
     ax1.tick_params(axis="x", labelbottom=False)
     ax1.set_ylim(-2, max(float(np.max(stat)) * 1.18, threshold * 1.6))
 
-    # Bottom: estimated parameter with ±2 sigma CR band
-    ax2.axhline(true_val, color="#1F2937", lw=0.75, ls="--", zorder=2)
-    ax2.fill_between(t, est - 2 * est_std, est + 2 * est_std, color="#93C5FD", alpha=0.45, linewidth=0, zorder=2)
-    ax2.plot(t, est, color="#1B4F72", lw=1.2, zorder=3)
-    ax2.text(shift_t - 2.0, true_val * 0.55, "shift", rotation=90, ha="right", va="center", fontsize=6.4, color="#C0392B")
-    ax2.text(shift_t + 10.5, true_val + 16.5, r"$\hat{\theta}_{\mathrm{rot}} \pm 2\sigma_{\mathrm{CR}}$", fontsize=6.5, color="#1B4F72", path_effects=_text_halo(2.0, "white"))
-    ax2.text(t[-1] - 2, true_val - 12.0, rf"true ${true_val:.0f}^\circ$", fontsize=6.6, color="#1F2937", ha="right")
-    ax2.set_ylabel(r"$\hat{\theta}_{\mathrm{rot}}\ (^\circ)$", fontsize=8.2)
+    ax2.axhline(true_val, color="#1F2937", lw=0.8, ls="--", zorder=2)
+    ax2.fill_between(t, est - 2 * est_std, est + 2 * est_std, color="#ACC1D6", alpha=0.45, linewidth=0, zorder=2)
+    ax2.plot(t, est, color="#2B4C7E", lw=1.3, zorder=3)
+    ax2.text(shift_t - 2.2, true_val * 0.55, "shift", rotation=90, ha="right", va="center", fontsize=6.8, color="#8B1E29")
+    ax2.text(shift_t + 10.5, true_val + 16.5, r"$\hat{\theta}_{\mathrm{rot}} \pm 2\sigma_{\mathrm{CR}}$", fontsize=6.9, color="#2B4C7E", path_effects=_text_halo(2.0, "white"))
+    ax2.text(t[-1] - 2, true_val - 12.0, rf"true ${true_val:.0f}^\circ$", fontsize=6.9, color="#1F2937", ha="right")
+    ax2.set_ylabel(r"$\hat{\theta}_{\mathrm{rot}}\ (^\circ)$", fontsize=8.4)
     ax2.set_xlabel("Step")
     ax2.set_ylim(-5, true_val * 2.15)
     return ax1, ax2
@@ -2146,83 +2333,93 @@ def plot_entropy_contours(
     title: str,
     arrows: bool = False,
 ) -> None:
-    """Consensus Entropy-style 2D output-space concentric Gaussian contours."""
+    """Consensus Entropy-style 2D output-space silky filled Gaussian contours."""
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.grid(True, color="#E5E9F0", lw=0.45)
+    ax.spines["left"].set_color("#1F2937")
+    ax.spines["bottom"].set_color("#1F2937")
+    ax.spines["left"].set_linewidth(0.85)
+    ax.spines["bottom"].set_linewidth(0.85)
+    ax.grid(True, color="#CBD5E1", lw=0.5, ls="--", alpha=0.72)
     ax.set_axisbelow(True)
 
-    gx = np.linspace(-0.6, 1.6, 90)
-    gy = np.linspace(-0.6, 1.6, 90)
+    gx = np.linspace(-0.6, 1.6, 110)
+    gy = np.linspace(-0.6, 1.6, 110)
     XX, YY = np.meshgrid(gx, gy)
     for cl in clusters:
         mx, my = cl["mean"]
         sx, sy = cl["std"]
         Z = np.exp(-0.5 * (((XX - mx) / sx) ** 2 + ((YY - my) / sy) ** 2))
         col = cl["color"]
-        ax.contour(XX, YY, Z, levels=[0.18, 0.42, 0.68, 0.88], colors=[col], linewidths=0.75, alpha=0.82, zorder=2)
-        ax.scatter([mx], [my], s=18, color=col, edgecolor="white", linewidth=0.5, zorder=4)
+        r, g, b, _ = mpl.colors.to_rgba(col)
+        fill_cmap = LinearSegmentedColormap.from_list(
+            f"ent_fill_{col}", [(r, g, b, 0.0), (r, g, b, 0.14), (r, g, b, 0.24)]
+        )
+        ax.contourf(XX, YY, Z, levels=[0.18, 0.42, 0.68, 0.88, 1.05], cmap=fill_cmap, zorder=1.6, antialiased=True)
+        ax.contour(XX, YY, Z, levels=[0.18, 0.42, 0.68, 0.88], colors=[col], linewidths=0.85, alpha=0.86, zorder=2.2)
+        ax.scatter([mx], [my], s=20, color=col, edgecolor="white", linewidth=0.55, zorder=4)
         if arrows:
-            ax.annotate("", xy=(mx, my), xytext=gt_pt, arrowprops=dict(arrowstyle="-|>", color=col, lw=0.85, mutation_scale=7.0, shrinkA=4, shrinkB=4), zorder=3)
+            ax.annotate("", xy=(mx, my), xytext=gt_pt, arrowprops=dict(arrowstyle="-|>", color=col, lw=0.95, mutation_scale=7.5, shrinkA=4, shrinkB=4), zorder=3)
 
-    ax.scatter([gt_pt[0]], [gt_pt[1]], s=54, marker="*", color="#2E9B5B", edgecolor="white", linewidth=0.5, zorder=5, label="GT")
+    ax.scatter([gt_pt[0]], [gt_pt[1]], s=60, marker="*", color="#4E8A6B", edgecolor="white", linewidth=0.55, zorder=5, label="GT")
     ax.set_xlim(-0.55, 1.55)
     ax.set_ylim(-0.55, 1.55)
     ax.set_xticks([-0.5, 0.0, 0.5, 1.0, 1.5])
     ax.set_yticks([-0.5, 0.0, 0.5, 1.0, 1.5])
     ax.set_aspect("equal")
-    ax.set_title(title, fontsize=7.6, fontweight="bold", pad=4)
+    ax.set_title(title, fontsize=8.0, fontweight="normal", color="#111827", pad=5)
 
 
 def plot_exp_theory_geometry_demo(save_stem: Optional[Path] = None) -> plt.Figure:
-    """Flagship 2x2 serif/STIX theory-meets-empirical suite modeled on ACTUS Fig. 2."""
-    apply_paper_serif_style(base_font_size=7.9)
-    fig = plt.figure(figsize=(7.65, 5.0))
+    """Flagship 2x2 theory-meets-empirical suite (Nature/LoopMax Arial sans-serif style)."""
+    apply_zlab_style(base_font_size=8.0)
+    mpl.rcParams.update({"axes.grid": False, "axes.edgecolor": "#1F2937", "axes.linewidth": 0.85})
+    fig = plt.figure(figsize=(7.65, 5.05))
     gs = fig.add_gridspec(2, 2, hspace=0.38, wspace=0.28, left=0.085, right=0.97, top=0.91, bottom=0.105)
 
     # (a) 3D Subspace Projection Schematic
     ax_a = fig.add_subplot(gs[0, 0])
     draw_subspace_projection_diagram(ax_a)
-    ax_a.text(0.0, 1.03, "(a)", transform=ax_a.transAxes, fontsize=9.0, fontweight="bold", color="#1F2937")
+    ax_a.text(0.0, 1.03, "(a)", transform=ax_a.transAxes, fontsize=9.4, fontweight="bold", color="#111827")
 
     # (b) Rotation sensitivity: E ~ delta^2 vs s_t ~ |delta|
     ax_b = fig.add_subplot(gs[0, 1])
     ax_b.spines["top"].set_visible(False)
     ax_b.spines["right"].set_visible(False)
-    ax_b.grid(True, color="#E5E9F0", lw=0.5)
+    ax_b.grid(True, color="#CBD5E1", lw=0.55, ls="--", alpha=0.75)
     rng = np.random.default_rng(31)
     ang = np.linspace(-15, 15, 15)
     e_emp = 0.0041 * ang ** 2 + rng.normal(0, 0.025, len(ang))
     s_emp = 0.068 * np.abs(ang) + rng.normal(0, 0.028, len(ang))
     ang_f = np.linspace(-15, 15, 120)
-    ax_b.plot(ang_f, 0.0041 * ang_f ** 2, color="#64748B", lw=0.9, ls="--", label=r"$\propto \delta^2$")
-    ax_b.plot(ang_f, 0.068 * np.abs(ang_f), color="#1B4F72", lw=1.0, ls="--", label=r"$\propto |\delta|$")
-    ax_b.plot(ang, e_emp, "o-", color="#64748B", ms=3.2, lw=1.0, mfc="#64748B", label=r"$E$")
-    ax_b.plot(ang, s_emp, "o-", color="#1B4F72", ms=3.2, lw=1.0, mfc="#1B4F72", label=r"$s_t$")
-    ax_b.axhline(0, color="#94A3B8", lw=0.6)
+    ax_b.plot(ang_f, 0.0041 * ang_f ** 2, color="#64748B", lw=0.95, ls="--", label=r"$\propto \delta^2$")
+    ax_b.plot(ang_f, 0.068 * np.abs(ang_f), color="#2B4C7E", lw=1.05, ls="--", label=r"$\propto |\delta|$")
+    ax_b.plot(ang, e_emp, "o-", color="#64748B", ms=3.8, mec="#FFFFFF", mew=0.45, lw=1.1, label=r"$E$")
+    ax_b.plot(ang, s_emp, "o-", color="#2B4C7E", ms=3.8, mec="#FFFFFF", mew=0.45, lw=1.15, label=r"$s_t$")
+    ax_b.axhline(0, color="#64748B", lw=0.65)
     ax_b.set_xticks([-15, -5, 0, 5, 15])
     ax_b.set_xlabel(r"Rotation ($^\circ$)")
     ax_b.set_ylabel("Relative change")
-    ax_b.legend(loc="upper center", ncol=2, frameon=False, fontsize=6.6, columnspacing=1.0, handletextpad=0.35)
-    ax_b.text(-0.15, 1.03, "(b)", transform=ax_b.transAxes, fontsize=9.0, fontweight="bold", color="#1F2937")
+    ax_b.legend(loc="upper center", ncol=2, frameon=False, fontsize=6.9, columnspacing=1.0, handletextpad=0.35)
+    ax_b.text(-0.15, 1.03, "(b)", transform=ax_b.transAxes, fontsize=9.4, fontweight="bold", color="#111827")
 
     # (c) Theory Law (Prop. 2) vs Empirical AUROC scatter
     ax_c = fig.add_subplot(gs[1, 0])
     ax_c.spines["top"].set_visible(False)
     ax_c.spines["right"].set_visible(False)
-    ax_c.grid(True, color="#E5E9F0", lw=0.5)
+    ax_c.grid(True, color="#CBD5E1", lw=0.55, ls="--", alpha=0.75)
     lam = np.logspace(-1, 0.9, 120)
     theory = 0.5 + 0.495 * (1.0 - np.exp(-1.55 * lam ** 1.35))
-    ax_c.plot(lam, theory, color="#1F2937", lw=1.05, label="Prop. 2", zorder=3)
+    ax_c.plot(lam, theory, color="#111827", lw=1.15, label="Prop. 2", zorder=3)
     s_l = np.logspace(-0.9, 0.8, 36)
     s_a = np.clip(0.5 + 0.495 * (1.0 - np.exp(-1.55 * s_l ** 1.35)) + rng.normal(0, 0.022, 36), 0.48, 1.0)
     e_l = np.logspace(-0.7, 0.85, 36)
     e_a = np.clip(0.5 + 0.47 * (1.0 - np.exp(-0.55 * e_l ** 1.6)) + rng.normal(0, 0.035, 36), 0.47, 1.0)
     le_l = np.logspace(-0.6, 0.85, 28)
     le_a = np.clip(0.5 + 0.45 * (1.0 - np.exp(-0.32 * le_l ** 1.5)) + rng.normal(0, 0.032, 28), 0.46, 0.99)
-    ax_c.scatter(s_l, s_a, s=11, color="#1B4F72", alpha=0.82, edgecolor="none", label=r"$s_t$", zorder=4)
-    ax_c.scatter(e_l, e_a, s=11, color="#64748B", alpha=0.72, edgecolor="none", label=r"$E$", zorder=2)
-    ax_c.scatter(le_l, le_a, s=10, marker="s", color="#94A3B8", alpha=0.68, edgecolor="none", label=r"$\log E$", zorder=2)
+    ax_c.scatter(s_l, s_a, s=14, color="#2B4C7E", alpha=0.86, edgecolor="#FFFFFF", linewidth=0.35, label=r"$s_t$", zorder=4)
+    ax_c.scatter(e_l, e_a, s=14, color="#64748B", alpha=0.76, edgecolor="#FFFFFF", linewidth=0.35, label=r"$E$", zorder=2)
+    ax_c.scatter(le_l, le_a, s=12, marker="s", color="#94A3B8", alpha=0.74, edgecolor="none", label=r"$\log E$", zorder=2)
     ax_c.set_xscale("log")
     ax_c.set_xticks([0.2, 0.5, 1, 2, 5])
     ax_c.set_xticklabels(["0.2", "0.5", "1", "2", "5"])
@@ -2230,34 +2427,34 @@ def plot_exp_theory_geometry_demo(save_stem: Optional[Path] = None) -> plt.Figur
     ax_c.set_ylim(0.45, 1.04)
     ax_c.set_xlabel(r"Shift size $\|\delta\|_F$")
     ax_c.set_ylabel("AUROC")
-    ax_c.legend(loc="lower right", frameon=False, fontsize=6.6, handletextpad=0.3)
-    ax_c.text(-0.15, 1.03, "(c)", transform=ax_c.transAxes, fontsize=9.0, fontweight="bold", color="#1F2937")
+    ax_c.legend(loc="lower right", frameon=False, fontsize=6.9, handletextpad=0.3)
+    ax_c.text(-0.15, 1.03, "(c)", transform=ax_c.transAxes, fontsize=9.4, fontweight="bold", color="#111827")
 
-    # (d) Failure-mode diagnostic: shaded rose 'E falls' region
+    # (d) Failure-mode diagnostic: refined burgundy-mist 'E falls' region
     ax_d = fig.add_subplot(gs[1, 1])
     ax_d.spines["top"].set_visible(False)
     ax_d.spines["right"].set_visible(False)
-    ax_d.grid(True, color="#E5E9F0", lw=0.5)
+    ax_d.grid(True, color="#CBD5E1", lw=0.55, ls="--", alpha=0.75)
     g = np.linspace(0.79, 1.15, 18)
     e_g = np.where(g < 1.0, -0.35 + 1.35 * ((g - 0.94) / 0.16) ** 2, 0.0 + 36.0 * (g - 1.0) ** 2)
     e_g = np.clip(e_g + rng.normal(0, 0.025, len(g)), -0.42, 1.08)
     s_g = 0.02 + 5.6 * np.abs(g - 1.0) + rng.normal(0, 0.025, len(g))
-    ax_d.axhspan(-0.55, 0.0, xmin=0.0, xmax=0.58, facecolor="#FADBD8", alpha=0.52, zorder=0)
-    ax_d.axhline(0, color="#94A3B8", lw=0.6)
-    ax_d.plot(g, e_g, "o-", color="#64748B", ms=3.0, lw=1.0)
-    ax_d.plot(g, s_g, "o-", color="#1B4F72", ms=3.0, lw=1.0)
-    ax_d.text(0.842, -0.34, "E falls", ha="center", va="center", fontsize=7.6, fontweight="bold", color="#B03A2E")
+    ax_d.axhspan(-0.55, 0.0, xmin=0.0, xmax=0.58, facecolor="#F7E3E5", alpha=0.75, zorder=0)
+    ax_d.axhline(0, color="#64748B", lw=0.65)
+    ax_d.plot(g, e_g, "o-", color="#64748B", ms=3.5, mec="#FFFFFF", mew=0.4, lw=1.1)
+    ax_d.plot(g, s_g, "o-", color="#2B4C7E", ms=3.5, mec="#FFFFFF", mew=0.4, lw=1.15)
+    ax_d.text(0.842, -0.34, "E falls", ha="center", va="center", fontsize=8.0, fontweight="bold", color="#8B1E29")
     ax_d.set_xlim(0.77, 1.17)
     ax_d.set_ylim(-0.55, max(e_g.max(), s_g.max()) + 0.08)
     ax_d.set_xticks([0.8, 0.9, 1.0, 1.1])
     ax_d.set_xlabel(r"Isotropic gain $g$")
     ax_d.set_ylabel("Relative change")
-    ax_d.text(-0.15, 1.03, "(d)", transform=ax_d.transAxes, fontsize=9.0, fontweight="bold", color="#1F2937")
+    ax_d.text(-0.15, 1.03, "(d)", transform=ax_d.transAxes, fontsize=9.4, fontweight="bold", color="#111827")
 
     fig.text(
         0.5, 0.012,
         "Illustrative synthetic curves and geometry modeled on ACTUS Fig. 2.",
-        ha="center", va="bottom", fontsize=6.4, color="#64748B", style="italic",
+        ha="center", va="bottom", fontsize=6.5, color="#64748B", style="italic",
     )
     if save_stem is not None:
         save_figure(fig, save_stem)
@@ -2265,10 +2462,11 @@ def plot_exp_theory_geometry_demo(save_stem: Optional[Path] = None) -> plt.Figur
 
 
 def plot_exp_streaming_diagnostics_demo(save_stem: Optional[Path] = None) -> plt.Figure:
-    """Flagship 3-panel diagnostic suite: Streaming Alarm + Entropy Contours + Online Validation."""
-    apply_paper_serif_style(base_font_size=7.9)
-    fig = plt.figure(figsize=(10.6, 3.45))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.12, 1.24, 1.04], wspace=0.28, left=0.055, right=0.985, top=0.83, bottom=0.20)
+    """Flagship 3-panel diagnostic suite (Nature/LoopMax Arial sans-serif style)."""
+    apply_zlab_style(base_font_size=8.2)
+    mpl.rcParams.update({"axes.grid": False, "axes.edgecolor": "#1F2937", "axes.linewidth": 0.85})
+    fig = plt.figure(figsize=(10.4, 3.78))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.12, 1.24, 1.04], wspace=0.29, left=0.055, right=0.985, top=0.82, bottom=0.21)
     rng = np.random.default_rng(42)
 
     # (a) Dual-stack streaming alarm + CR band
@@ -2277,65 +2475,65 @@ def plot_exp_streaming_diagnostics_demo(save_stem: Optional[Path] = None) -> plt
     est = np.where(t < 18, 0.0, 29.8 + rng.normal(0, 1.6, 140) * np.exp(-(t - 18) / 60.0))
     est_std = np.where(t < 18, 0.0, 7.5 * np.exp(-(t - 18) / 30.0) + 2.2)
     plot_streaming_alarm(fig, gs[0, 0], t, stat, threshold=14.0, shift_t=12.0, alarm_t=17.0, est=est, est_std=est_std, true_val=30.0)
-    fig.text(0.185, 0.885, "(a) Streaming alarm & CR band", ha="center", va="bottom", fontsize=8.4, fontweight="bold", color="#1F2937")
+    fig.text(0.185, 0.885, "(a) Streaming alarm & CR band", ha="center", va="bottom", fontsize=9.0, fontweight="normal", color="#111827")
 
-    # (b) Dual Consensus Entropy 2D contours
-    sub_b = gs[0, 1].subgridspec(1, 2, wspace=0.26)
+    # (b) Dual Consensus Entropy 2D contours with silky radial fills
+    sub_b = gs[0, 1].subgridspec(1, 2, wspace=0.28)
     ax_b1 = fig.add_subplot(sub_b[0, 0])
     plot_entropy_contours(
         ax_b1,
         clusters=[
-            {"mean": (0.48, 0.52), "std": (0.16, 0.14), "color": "#2B6CB0"},
-            {"mean": (0.58, 0.44), "std": (0.18, 0.15), "color": "#D97706"},
-            {"mean": (0.44, 0.40), "std": (0.14, 0.16), "color": "#6B46C1"},
+            {"mean": (0.48, 0.52), "std": (0.16, 0.14), "color": "#4E79A7"},
+            {"mean": (0.58, 0.44), "std": (0.18, 0.15), "color": "#C89242"},
+            {"mean": (0.44, 0.40), "std": (0.14, 0.16), "color": "#7D679E"},
         ],
         gt_pt=(0.50, 0.46), title="Low Entropy (Converge)",
     )
-    ax_b1.set_xlabel("Dim 1", fontsize=7.0, labelpad=1)
-    ax_b1.set_ylabel("Dim 2", fontsize=7.0, labelpad=1)
+    ax_b1.set_xlabel("Dim 1", fontsize=7.4, labelpad=1.5)
+    ax_b1.set_ylabel("Dim 2", fontsize=7.4, labelpad=1.5)
     ax_b2 = fig.add_subplot(sub_b[0, 1])
     plot_entropy_contours(
         ax_b2,
         clusters=[
-            {"mean": (0.10, 1.05), "std": (0.28, 0.24), "color": "#2B6CB0"},
-            {"mean": (1.12, 0.92), "std": (0.30, 0.22), "color": "#C44E52"},
-            {"mean": (0.85, -0.08), "std": (0.26, 0.28), "color": "#D97706"},
+            {"mean": (0.10, 1.05), "std": (0.28, 0.24), "color": "#4E79A7"},
+            {"mean": (1.12, 0.92), "std": (0.30, 0.22), "color": "#B84A52"},
+            {"mean": (0.85, -0.08), "std": (0.26, 0.28), "color": "#C89242"},
         ],
         gt_pt=(0.45, 0.45), title="High Entropy (Diverge)", arrows=True,
     )
-    ax_b2.set_xlabel("Dim 1", fontsize=7.0, labelpad=1)
-    fig.text(0.51, 0.885, "(b) Consensus entropy output space", ha="center", va="bottom", fontsize=8.4, fontweight="bold", color="#1F2937")
+    ax_b2.set_xlabel("Dim 1", fontsize=7.4, labelpad=1.5)
+    fig.text(0.51, 0.885, "(b) Consensus entropy output space", ha="center", va="bottom", fontsize=9.0, fontweight="normal", color="#111827")
 
-    # (c) Paired Online Validation Curves + bottom metric delta readout (SADL Fig. 3 style)
+    # (c) Paired Online Validation Curves + bottom metric delta readout
     ax_c = fig.add_subplot(gs[0, 2])
     ax_c.spines["top"].set_visible(False)
     ax_c.spines["right"].set_visible(False)
-    ax_c.grid(True, color="#E5E9F0", lw=0.5)
+    ax_c.grid(True, color="#CBD5E1", lw=0.55, ls="--", alpha=0.75)
     ep = np.arange(1, 101)
     base_m = 22.8 * (1.0 - np.exp(-ep / 30.0)) + rng.normal(0, 0.22, 100)
     ours_m = 23.6 * (1.0 - np.exp(-ep / 25.0)) + rng.normal(0, 0.20, 100)
-    ax_c.fill_between(ep, base_m - 0.65, base_m + 0.65, color="#4A90C2", alpha=0.14, lw=0)
-    ax_c.fill_between(ep, ours_m - 0.55, ours_m + 0.55, color="#CF4B65", alpha=0.14, lw=0)
-    ax_c.plot(ep, base_m, color="#4A90C2", lw=1.1, label="Baseline")
-    ax_c.plot(ep, ours_m, color="#CF4B65", lw=1.15, label="Ours + Reg.")
-    ax_c.axhline(1.2, color="#475569", lw=0.75, ls="--", label="Collapse ref.")
+    ax_c.fill_between(ep, base_m - 0.65, base_m + 0.65, color="#4E79A7", alpha=0.14, lw=0)
+    ax_c.fill_between(ep, ours_m - 0.55, ours_m + 0.55, color="#B84A52", alpha=0.14, lw=0)
+    ax_c.plot(ep, base_m, color="#4E79A7", lw=1.25, label="Baseline")
+    ax_c.plot(ep, ours_m, color="#B84A52", lw=1.35, label="Ours + Reg.")
+    ax_c.axhline(1.2, color="#4B5563", lw=0.8, ls="--", label="Collapse ref.")
     ax_c.set_xlim(1, 100)
     ax_c.set_ylim(0, 26.5)
     ax_c.set_xticks([1, 25, 50, 75, 100])
     ax_c.set_xlabel("Training epoch")
     ax_c.set_ylabel("Online-probe top-1 (%)")
-    ax_c.legend(loc="lower right", bbox_to_anchor=(1.0, 0.08), frameon=False, fontsize=6.4)
-    ax_c.set_title("(c) Validation during training", fontweight="bold", pad=11)
+    ax_c.legend(loc="lower right", bbox_to_anchor=(1.0, 0.08), frameon=False, fontsize=6.8)
+    ax_c.set_title("(c) Validation during training", fontweight="normal", color="#111827", pad=12)
     readouts = [
         f"Ep. {epoch}: {b:.2f}% → {o:.2f}% ({o-b:+.2f} pp)"
         for epoch, b, o in zip(ep, base_m, ours_m) if epoch in (20, 100)
     ]
-    fig.text(0.84, 0.068, "   |   ".join(readouts), ha="center", va="center", fontsize=6.4, fontweight="bold", color="#1F2937")
+    fig.text(0.84, 0.072, "   |   ".join(readouts), ha="center", va="center", fontsize=6.7, fontweight="bold", color="#111827")
 
     fig.text(
         0.5, 0.012,
         "Synthetic diagnostics. Panel (c) uses illustrative fixed-width bands.",
-        ha="center", va="bottom", fontsize=6.4, color="#64748B", style="italic",
+        ha="center", va="bottom", fontsize=6.5, color="#64748B", style="italic",
     )
     if save_stem is not None:
         save_figure(fig, save_stem)

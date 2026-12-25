@@ -109,22 +109,15 @@ A roof changes while the entire scene gets brighter. At a fixed threshold, direc
   <sub><b>Multimodal evaluation suite (<code>--academic</code>)</b> — (a) circular multi-metric radial bars, (b) Morandi 3D PCA scatter, and (c) broken-axis median + interval dot-whisker plot.</sub>
 </p>
 
-<table>
-  <tr>
-    <th width="50%">Theory &amp; Subspace Projection Geometry</th>
-    <th width="50%">Streaming Shift Alarms &amp; Entropy Contours</th>
-  </tr>
-  <tr>
-    <td align="center">
-      <img src="./assets/showcase_exp_theory_geometry.png" alt="Theory Subspace Projection Geometry Suite" width="100%" /><br/>
-      <sub><code>--more-academic</code>: tangent/Jacobian subspace decomposition.</sub>
-    </td>
-    <td align="center">
-      <img src="./assets/showcase_exp_streaming_diagnostics.png" alt="Streaming Shift Alarm and Entropy Contours Diagnostics" width="100%" /><br/>
-      <sub><code>--more-academic</code>: Cramér–Rao drift tracking &amp; entropy contours.</sub>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <img src="./assets/showcase_exp_theory_geometry.png" alt="Theory Subspace Projection Geometry Suite" width="100%" /><br/>
+  <sub><b>Theory &amp; Subspace Projection Geometry (<code>--more-academic</code>)</b> — Tangent/Jacobian subspace decomposition, rotation sensitivity, Prop. 2 scaling law, and failure-mode diagnostic.</sub>
+</p>
+
+<p align="center">
+  <img src="./assets/showcase_exp_streaming_diagnostics.png" alt="Streaming Shift Alarm and Entropy Contours Diagnostics" width="100%" /><br/>
+  <sub><b>Streaming Shift Alarms &amp; Entropy Contours (<code>--more-academic</code>)</b> — Cramér–Rao drift tracking, silky consensus entropy contours, and online validation curves.</sub>
+</p>
 
 <p align="center">
   <img src="./assets/showcase_cvpr_plots.png" alt="CVPR Editorial 3-Panel Plot Showcase — Radar, Bubble Frontier, and Hero/Hatched Bars" width="100%" /><br/>

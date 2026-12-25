@@ -1,6 +1,7 @@
 """Tests for zlab figure-guide defaults, templates, and automated audits."""
 import io
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -141,6 +142,23 @@ class FigureGuideTests(unittest.TestCase):
         fam = plt.rcParams.get("font.family", ["sans-serif"])
         fam_str = " ".join(fam) if isinstance(fam, (list, tuple)) else str(fam)
         self.assertIn("sans", fam_str.lower())
+
+    def test_data_gallery_demo_speedup_and_sans_serif(self):
+        fig = kit.plot_data_gallery_demo()
+        self.assertGreaterEqual(len(fig.axes), 5)
+        self.assertEqual(len(fig.axes[0].child_axes), 1)
+        fam = plt.rcParams.get("font.family", ["sans-serif"])
+        fam_str = " ".join(fam) if isinstance(fam, (list, tuple)) else str(fam)
+        self.assertIn("sans", fam_str.lower())
+
+        ax_b = fig.axes[1]
+        x_ours, y_ours = ax_b.lines[0].get_xdata(), ax_b.lines[0].get_ydata()
+        x_peer, y_peer = ax_b.lines[1].get_xdata(), ax_b.lines[1].get_ydata()
+        y_target = float(y_peer[-1])
+        expected_ratio = float(x_peer[-1]) / float(10.0 ** np.interp(y_target, y_ours, np.log10(x_ours)))
+        matches = re.findall(r"([\d.]+)× less FLOPs at 85\.5%", " ".join(t.get_text() for t in ax_b.texts))
+        self.assertEqual(len(matches), 1)
+        self.assertAlmostEqual(float(matches[0]), expected_ratio, delta=0.1)
 
 
 if __name__ == "__main__":
