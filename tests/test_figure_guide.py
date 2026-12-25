@@ -135,6 +135,13 @@ class FigureGuideTests(unittest.TestCase):
             self.assertIn("--print-to-pdf=", " ".join(cmds[0]))
             self.assertIn("--headless", cmds[0])
 
+    def test_tsne_umap_demo_high_density_sans_serif(self):
+        fig = kit.plot_exp_tsne_umap_demo()
+        self.assertEqual(len(fig.axes), 5)  # 4 panels + 1 colorbar
+        fam = plt.rcParams.get("font.family", ["sans-serif"])
+        fam_str = " ".join(fam) if isinstance(fam, (list, tuple)) else str(fam)
+        self.assertIn("sans", fam_str.lower())
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

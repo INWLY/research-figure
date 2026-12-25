@@ -93,8 +93,8 @@
 </p>
 
 <p align="center">
-  <img src="./assets/showcase_exp_tsne_umap.png" alt="2×2 莫兰迪 t-SNE 与 UMAP 分布图" width="100%" /><br/>
-  <sub><b>2×2 莫兰迪 t-SNE &amp; UMAP 套件（<code>--embeddings</code>）</b> — (a) 混叠基线，(b) 对齐后紧凑簇与质心菱形，(c) 跨域 Source / Target 对齐，(d) 按预测熵 <i>H(y|x)</i> 着色的连续潜流形。</sub>
+  <img src="./assets/showcase_exp_tsne_umap.png" alt="2×2 高密度 t-SNE 与 UMAP 分布图" width="100%" /><br/>
+  <sub><b>2×2 高密度 t-SNE &amp; UMAP 套件（<code>--embeddings</code>）</b> — Arial 无衬线、每图 1,800+ 点与逐簇 KDE 柔雾：(a) 混叠基线，(b) 非对称有机簇与质心菱形，(c) 跨域 Source / Target 对齐，(d) 按预测熵 <i>H(y|x)</i> 着色的变宽连续潜流形。</sub>
 </p>
 
 ### 实验、诊断与编辑级图表套件

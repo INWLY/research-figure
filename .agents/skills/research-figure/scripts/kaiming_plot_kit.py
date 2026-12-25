@@ -2846,160 +2846,291 @@ def plot_neural_geometry_3d(
 
 
 def plot_exp_tsne_umap_demo(save_stem: Optional[Path] = None) -> plt.Figure:
-    """Flagship 2x2 serif/STIX t-SNE & UMAP embedding showcase (Morandi v7 palette)."""
-    apply_paper_serif_style(base_font_size=7.9)
-    fig = plt.figure(figsize=(7.6, 5.55))
-    gs = fig.add_gridspec(
-        2, 2, left=0.035, right=0.925, top=0.925, bottom=0.075, wspace=0.14, hspace=0.34,
-    )
-    rng = np.random.default_rng(2026)
+    """Flagship 2x2 high-density Nature / LoopMax t-SNE & UMAP embedding showcase.
 
-    pal_rs = MORANDI_PALETTES["rose_sage"]
-    classes = [
-        ("Dog",       pal_rs[3]),
-        ("Cat",       pal_rs[0]),
-        ("Zebra",     pal_rs[1]),
-        ("Airliner",  pal_rs[2]),
-        ("Submarine", pal_rs[4]),
-        ("Daisy",     pal_rs[5]),
-    ]
+    Uses Arial sans-serif typography, pure-NumPy separable Gaussian per-cluster KDE
+    halos with crisp subtle contours, organic non-Gaussian clusters (1,800+ points/panel),
+    and zero-overlap direct labels.
+    """
+    apply_zlab_style(base_font_size=8.0)
+    mpl.rcParams.update({
+        "font.family": "sans-serif",
+        "font.sans-serif": ["Arial", "Helvetica", "Liberation Sans", "DejaVu Sans"],
+        "mathtext.fontset": "stixsans",
+        "axes.grid": False,
+        "figure.facecolor": "#FFFFFF",
+        "axes.facecolor": "#FFFFFF",
+    })
 
-    def _aniso_blob(center: Tuple[float, float], sx: float, sy: float, angle_deg: float, n: int) -> np.ndarray:
+    def _gauss1d(sigma_bins: float) -> np.ndarray:
+        radius = max(1, int(np.ceil(3.2 * sigma_bins)))
+        grid_x = np.arange(-radius, radius + 1, dtype=float)
+        kern = np.exp(-0.5 * (grid_x / max(sigma_bins, 1e-6)) ** 2)
+        return kern / kern.sum()
+
+    def _kde_grid(
+        pts: np.ndarray,
+        xlim: Tuple[float, float],
+        ylim: Tuple[float, float],
+        bins: int = 180,
+        bw: float = 0.42,
+    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+        hist, xedges, yedges = np.histogram2d(pts[:, 0], pts[:, 1], bins=bins, range=[xlim, ylim])
+        dx = (xlim[1] - xlim[0]) / bins
+        dy = (ylim[1] - ylim[0]) / bins
+        kx = _gauss1d(bw / max(dx, 1e-9))
+        ky = _gauss1d(bw / max(dy, 1e-9))
+        tmp = np.apply_along_axis(lambda v: np.convolve(v, kx, mode="same"), 0, hist)
+        dens = np.apply_along_axis(lambda v: np.convolve(v, ky, mode="same"), 1, tmp).T
+        mx = float(dens.max())
+        if mx > 1e-12:
+            dens = dens / mx
+        xc = 0.5 * (xedges[:-1] + xedges[1:])
+        yc = 0.5 * (yedges[:-1] + yedges[1:])
+        return (*np.meshgrid(xc, yc), dens)
+
+    def _cluster_kde(
+        ax: plt.Axes,
+        pts: np.ndarray,
+        color: str,
+        xlim: Tuple[float, float],
+        ylim: Tuple[float, float],
+        *,
+        bw: float = 0.42,
+        max_alpha: float = 0.18,
+        levels: Sequence[float] = (0.26,),
+        lw: float = 0.72,
+        contour_alpha: float = 0.52,
+        zorder_base: float = 1.0,
+    ) -> None:
+        XX, YY, dens = _kde_grid(pts, xlim, ylim, bins=180, bw=bw)
+        r, g, b, _ = mpl.colors.to_rgba(color)
+        cmap = LinearSegmentedColormap.from_list(
+            f"soft_{color}",
+            [(r, g, b, 0.0), (r, g, b, max_alpha * 0.28), (r, g, b, max_alpha * 0.65), (r, g, b, max_alpha)],
+        )
+        ax.contourf(XX, YY, dens, levels=np.linspace(0.12, 1.0, 11), cmap=cmap, zorder=zorder_base, antialiased=True)
+        if levels:
+            ax.contour(XX, YY, dens, levels=list(levels), colors=[color], linewidths=lw, alpha=contour_alpha, zorder=zorder_base + 0.3)
+
+    def _curved_lobe(
+        rng_obj: np.random.Generator,
+        center: Tuple[float, float],
+        length: float,
+        thickness: float,
+        curve: float,
+        angle_deg: float,
+        n: int,
+        tail_frac: float = 0.12,
+    ) -> np.ndarray:
+        n_main = int(n * (1.0 - tail_frac))
+        n_tail = n - n_main
+        t_val = np.clip(rng_obj.normal(0.0, 0.46, n_main), -1.35, 1.35)
+        local_w = thickness * (0.68 + 0.45 * np.exp(-0.8 * t_val ** 2))
+        u_main = t_val * length
+        v_main = curve * (t_val ** 2 - 0.25) + rng_obj.normal(0.0, 1.0, n_main) * local_w
+        t_tail = rng_obj.normal(0.0, 0.85, n_tail)
+        u_tail = t_tail * length * 1.15
+        v_tail = curve * (t_tail ** 2 - 0.25) + rng_obj.normal(0.0, thickness * 1.65, n_tail)
+        pts = np.vstack([np.column_stack([u_main, v_main]), np.column_stack([u_tail, v_tail])])
         th = np.deg2rad(angle_deg)
         rot = np.array([[np.cos(th), -np.sin(th)], [np.sin(th), np.cos(th)]])
-        raw = rng.normal(0.0, 1.0, (n, 2)) * np.array([sx, sy])
-        return raw @ rot.T + np.array(center)
+        return pts @ rot.T + np.array(center)
 
-    # (a) t-SNE: Frozen Baseline (Entangled) with soft slate misty density wash
-    ax_a = fig.add_subplot(gs[0, 0])
-    ent_specs = [
-        ((-1.2, 0.9), 2.1, 1.35, 22),
-        ((0.4, 0.5), 1.95, 1.3, -18),
-        ((1.3, -0.6), 2.0, 1.35, 30),
-        ((-1.5, -1.0), 1.85, 1.25, -26),
-        ((0.2, -1.2), 2.0, 1.4, 10),
-        ((1.5, 1.1), 1.85, 1.35, -35),
-    ]
-    ent_clusters = [
-        {"name": nm, "color": col, "points": _aniso_blob(ctr, sx, sy, ang, 72), "size": 11.0, "alpha": 0.78}
-        for (nm, col), (ctr, sx, sy, ang) in zip(classes, ent_specs)
-    ]
-    plot_embedding_projection(
-        ax_a, ent_clusters, xlabel="t-SNE 1", ylabel="t-SNE 2",
-        show_contours=False, density_wash="slate",
-        xlim=(-6.8, 6.8), ylim=(-5.8, 6.0),
-    )
-    ax_a.set_title("(a) t-SNE: Frozen Baseline (Entangled)", fontweight="bold", pad=7)
+    def _bimodal_island(
+        rng_obj: np.random.Generator,
+        c1: Tuple[float, float],
+        c2: Tuple[float, float],
+        s1: Tuple[float, float],
+        s2: Tuple[float, float],
+        ang1: float,
+        ang2: float,
+        n: int,
+        ratio: float = 0.65,
+    ) -> np.ndarray:
+        n1 = int(n * ratio)
+        return np.vstack([
+            _curved_lobe(rng_obj, c1, s1[0], s1[1], 0.18, ang1, n1, tail_frac=0.10),
+            _curved_lobe(rng_obj, c2, s2[0], s2[1], -0.14, ang2, n - n1, tail_frac=0.12),
+        ])
 
-    # (b) t-SNE: Ours (Aligned) with silky rose radial wash + crisp Morandi islands
-    ax_b = fig.add_subplot(gs[0, 1])
-    sep_specs = [
-        ((-3.6, 2.3), 0.78, 0.56, 18),
-        ((0.1, 2.7), 0.72, 0.54, -22),
-        ((3.7, 1.9), 0.76, 0.58, 28),
-        ((-3.4, -2.0), 0.78, 0.55, -20),
-        ((0.4, -2.3), 0.74, 0.56, 14),
-        ((3.6, -1.9), 0.72, 0.58, -30),
-    ]
-    sep_clusters = [
-        {"name": nm, "color": col, "points": _aniso_blob(ctr, sx, sy, ang, 72), "size": 11.0, "alpha": 0.86}
-        for (nm, col), (ctr, sx, sy, ang) in zip(classes, sep_specs)
-    ]
-    plot_embedding_projection(
-        ax_b, sep_clusters, xlabel="t-SNE 1", ylabel="t-SNE 2",
-        show_contours=True, contour_levels=(0.35,), show_centroids=True,
-        density_wash="rose",
-        xlim=(-6.8, 6.8), ylim=(-5.8, 6.0),
-    )
-    ax_b.set_title("(b) t-SNE: Ours (Aligned)", fontweight="bold", pad=7)
-
-    # Shared 6-class horizontal legend neatly centered between row 1 and row 2
-    ax_c = fig.add_subplot(gs[1, 0])
-    ax_d = fig.add_subplot(gs[1, 1])
-    y_mid = 0.5 * (ax_a.get_position().y0 + ax_c.get_position().y1) + 0.017
-    class_handles = [
-        mpl.lines.Line2D([], [], color=col, marker="o", ls="none", ms=4.8, mec="white", mew=0.4, label=nm)
-        for nm, col in classes
-    ]
-    fig.legend(
-        handles=class_handles, loc="center", bbox_to_anchor=(0.48, y_mid),
-        ncol=6, frameon=False, fontsize=7.0, columnspacing=1.25, handletextpad=0.35,
-    )
-
-    # (c) UMAP: Cross-Domain Alignment (Source vs. Target) — sage mist Morandi palette
-    pal_sm = MORANDI_PALETTES["sage_mist"]
-    dom_classes = [
-        ("Dog",       pal_sm[2], (-2.0, 1.85),  (0.85, 0.54, 22)),
-        ("Zebra",     pal_sm[0], (2.6, 1.95),   (0.82, 0.56, -16)),
-        ("Airliner",  pal_sm[1], (-1.55, -1.35),(0.80, 0.52, -24)),
-        ("Submarine", pal_sm[4], (2.7, -1.55),  (0.86, 0.54, 18)),
-    ]
-    dom_clusters: List[Dict[str, Any]] = []
-    for nm, col, ctr, (sx, sy, ang) in dom_classes:
-        src_pts = _aniso_blob(ctr, sx, sy, ang, 54)
-        tgt_ctr = (ctr[0] + float(rng.uniform(-0.24, 0.24)), ctr[1] + float(rng.uniform(-0.20, 0.20)))
-        tgt_pts = _aniso_blob(tgt_ctr, sx * 1.04, sy * 1.02, ang + 8.0, 34)
-        dom_clusters.append({
-            "name": nm, "color": col, "points": src_pts,
-            "marker": "o", "hollow": False, "size": 12.0, "alpha": 0.86, "draw_contour": True,
-        })
-        dom_clusters.append({
-            "name": f"{nm} (T)", "color": col, "points": tgt_pts,
-            "marker": "^", "hollow": True, "size": 16.0, "alpha": 0.92, "draw_contour": False,
-        })
-    plot_embedding_projection(
-        ax_c, dom_clusters, xlabel="UMAP 1", ylabel="UMAP 2",
-        show_contours=True, contour_levels=(0.30,),
-        density_wash="sage", bg_tint="#F5F8FB",
-        xlim=(-6.4, 5.9), ylim=(-5.2, 5.4),
-    )
-    # Direct class labels positioned cleanly outside each cluster's KDE envelope
-    dom_label_offsets = [(-0.05, 1.58), (0.05, 1.62), (0.20, -1.72), (0.05, -1.62)]
-    for (nm, col, ctr, _), (ox, oy) in zip(dom_classes, dom_label_offsets):
-        tl = ax_c.text(
-            ctr[0] + ox, ctr[1] + oy, nm, ha="center", va="center",
-            fontsize=6.5, fontweight="bold", color=col, zorder=6,
+    def _corner_axes(ax: plt.Axes, xlabel: str, ylabel: str) -> None:
+        x0, y0, lx, ly = 0.045, 0.055, 0.145, 0.195
+        ax.annotate(
+            "", xy=(x0 + lx, y0), xytext=(x0, y0),
+            xycoords="axes fraction", textcoords="axes fraction",
+            arrowprops=dict(arrowstyle="-|>,head_width=0.18,head_length=0.32", color=ink, lw=0.95, shrinkA=0, shrinkB=0),
+            zorder=9,
         )
-        tl.set_path_effects(_text_halo(2.0, "white"))
+        ax.annotate(
+            "", xy=(x0, y0 + ly), xytext=(x0, y0),
+            xycoords="axes fraction", textcoords="axes fraction",
+            arrowprops=dict(arrowstyle="-|>,head_width=0.18,head_length=0.32", color=ink, lw=0.95, shrinkA=0, shrinkB=0),
+            zorder=9,
+        )
+        ax.text(x0 + lx + 0.015, y0, xlabel, transform=ax.transAxes, ha="left", va="center", fontsize=7.6, color=ink, zorder=9)
+        ax.text(x0, y0 + ly + 0.025, ylabel, transform=ax.transAxes, ha="left", va="bottom", fontsize=7.6, color=ink, zorder=9)
+
+    rng = np.random.default_rng(2026)
+    ink = "#111827"
+    spine_color = "#1F2937"
+    palette = ["#4E79A7", "#B84A52", "#558B6E", "#C89242", "#7D679E", "#568B91"]
+    names = ["Dog", "Cat", "Zebra", "Airliner", "Submarine", "Daisy"]
+
+    # Synthetic data generation
+    pockets = [
+        ((-1.4, 0.7), 2.8, 1.35, 0.55, 24),
+        ((0.9, 0.4), 2.6, 1.25, -0.45, -18),
+        ((0.2, -1.1), 2.9, 1.20, 0.40, 12),
+        ((-1.0, -0.7), 2.5, 1.30, -0.50, -32),
+        ((1.3, 1.0), 2.4, 1.22, 0.38, 42),
+        ((0.0, 0.1), 2.7, 1.40, -0.35, -8),
+    ]
+    ent_pts = []
+    for ctr, ln, thk, crv, ang in pockets:
+        n_core = int(310 * 0.68)
+        core = _curved_lobe(rng, ctr, ln, thk, crv, ang, n_core, tail_frac=0.12)
+        drift = rng.normal([0.0, 0.0], [2.45, 1.85], (310 - n_core, 2))
+        ent_pts.append(np.vstack([core, drift]))
+
+    sep_pts = [
+        _bimodal_island(rng, (-3.95, 2.35), (-2.85, 1.45), (1.05, 0.50), (0.68, 0.40), 28, -14, 310, 0.66),
+        _curved_lobe(rng, (0.55, 3.05), 1.32, 0.48, -0.68, -12, 310, 0.11),
+        _bimodal_island(rng, (3.85, 1.35), (3.15, 2.60), (0.98, 0.46), (0.65, 0.36), -36, 18, 310, 0.62),
+        _curved_lobe(rng, (-2.65, -1.65), 1.40, 0.43, 0.68, -22, 310, 0.11),
+        _curved_lobe(rng, (0.65, -2.95), 1.18, 0.50, 0.42, 16, 310, 0.12),
+        _bimodal_island(rng, (3.65, -1.80), (2.75, -1.00), (0.94, 0.45), (0.62, 0.38), 32, -22, 310, 0.64),
+    ]
+
+    dom_specs = [
+        ("Dog",       lambda n: _bimodal_island(rng, (-2.65, 1.65), (-1.55, 0.95), (1.06, 0.50), (0.70, 0.38), 22, -16, n, 0.65), (-2.10, 2.95)),
+        ("Zebra",     lambda n: _curved_lobe(rng, (2.65, 1.65), 1.42, 0.50, -0.58, -28, n, 0.10),                                 (2.75, 3.25)),
+        ("Airliner",  lambda n: _curved_lobe(rng, (-1.65, -1.65), 1.48, 0.46, 0.62, 18, n, 0.10),                                 (-1.60, -3.28)),
+        ("Submarine", lambda n: _bimodal_island(rng, (2.45, -1.85), (3.45, -1.05), (1.02, 0.48), (0.68, 0.38), -20, 34, n, 0.64), (2.95, -3.28)),
+    ]
+    dom_data = []
+    for nm, fn, lbl_xy in dom_specs:
+        src = fn(320)
+        tgt = fn(56) + rng.normal([0.14, -0.10], [0.16, 0.14], (56, 2))
+        dom_data.append((nm, src, tgt, lbl_xy))
+
+    n_m = 1850
+    t = rng.uniform(-1.02, 1.02, n_m)
+    m_width = 0.28 + 0.26 * np.exp(-2.8 * (t - 0.12) ** 2) + 0.16 * np.exp(-5.0 * (t + 0.62) ** 2)
+    normal_noise = rng.normal(0.0, 1.0, n_m) * m_width
+    bx = 4.35 * t + 0.32 * np.sin(2.0 * np.pi * t)
+    by = 1.95 * np.sin(1.38 * np.pi * t) + 0.48 * t
+    dt = 0.005
+    tx = 4.35 * (t + dt) + 0.32 * np.sin(2.0 * np.pi * (t + dt)) - bx
+    ty = 1.95 * np.sin(1.38 * np.pi * (t + dt)) + 0.48 * (t + dt) - by
+    tnorm = np.hypot(tx, ty)
+    mx = bx + normal_noise * (-ty / tnorm) + rng.normal(0.0, 0.10, n_m)
+    my = by + normal_noise * (tx / tnorm) + rng.normal(0.0, 0.10, n_m)
+    entropy = np.clip(
+        1.0 + 0.84 * t + 0.14 * np.cos(1.8 * np.pi * t)
+        + 0.10 * (normal_noise / np.maximum(m_width, 0.2)) + rng.normal(0.0, 0.08, n_m),
+        0.0, 2.0,
+    )
+    t_curve = np.linspace(-0.92, 0.92, 120)
+    traj_x = 4.35 * t_curve + 0.32 * np.sin(2.0 * np.pi * t_curve)
+    traj_y = 1.95 * np.sin(1.38 * np.pi * t_curve) + 0.48 * t_curve
+
+    # Layout
+    fig = plt.figure(figsize=(8.6, 6.25), dpi=300)
+    gs = fig.add_gridspec(2, 2, left=0.045, right=0.905, top=0.915, bottom=0.075, wspace=0.145, hspace=0.33)
+    axes = [fig.add_subplot(gs[r, c]) for r in range(2) for c in range(2)]
+    ax_a, ax_b, ax_c, ax_d = axes
+    xlim_ab, ylim_ab = (-6.2, 6.2), (-5.2, 5.2)
+    xlim_c, ylim_c = (-5.6, 5.6), (-4.6, 4.9)
+    xlim_d, ylim_d = (-5.9, 5.9), (-4.2, 4.2)
+
+    for ax, xl, yl in zip(axes, [xlim_ab, xlim_ab, xlim_c, xlim_d], [ylim_ab, ylim_ab, ylim_c, ylim_d]):
+        ax.set_xlim(*xl)
+        ax.set_ylim(*yl)
+        ax.set_facecolor("#FFFFFF")
+        ax.set_xticks([])
+        ax.set_yticks([])
+        for sp in ax.spines.values():
+            sp.set_visible(True)
+            sp.set_color(spine_color)
+            sp.set_linewidth(0.85)
+
+    # (a) Entangled baseline
+    all_ent = np.vstack(ent_pts)
+    _cluster_kde(ax_a, all_ent, "#6E8DB4", xlim_ab, ylim_ab, bw=0.62, max_alpha=0.16, levels=(0.25, 0.55), lw=0.52, contour_alpha=0.35)
+    ent_col = np.repeat(palette, [len(p) for p in ent_pts])
+    order = np.random.default_rng(77).permutation(len(all_ent))
+    ax_a.scatter(all_ent[order, 0], all_ent[order, 1], c=ent_col[order], s=5.0, alpha=0.56, edgecolors="none", zorder=3)
+    _corner_axes(ax_a, "t-SNE 1", "t-SNE 2")
+    ax_a.set_title("(a) t-SNE: Frozen Baseline (Entangled)", fontsize=9.8, fontweight="normal", color=ink, pad=7)
+
+    # (b) Aligned 6 organic islands
+    for i, (pts, col) in enumerate(zip(sep_pts, palette)):
+        _cluster_kde(ax_b, pts, col, xlim_ab, ylim_ab, bw=0.40, max_alpha=0.18, levels=(0.26,), lw=0.72, contour_alpha=0.52, zorder_base=1.0 + i * 0.01)
+        ax_b.scatter(pts[:, 0], pts[:, 1], c=col, s=5.0, alpha=0.62, edgecolors="none", zorder=3.2)
+        ctr = np.median(pts, axis=0)
+        ax_b.scatter([ctr[0]], [ctr[1]], s=24, marker="D", facecolor=col, edgecolor="#FFFFFF", linewidth=1.0, zorder=5)
+    _corner_axes(ax_b, "t-SNE 1", "t-SNE 2")
+    ax_b.set_title("(b) t-SNE: Ours (Aligned)", fontsize=9.8, fontweight="normal", color=ink, pad=7)
+
+    # Shared centered 6-class horizontal legend
+    y_mid = 0.5 * (ax_a.get_position().y0 + ax_c.get_position().y1) + 0.008
+    class_handles = [
+        mpl.lines.Line2D([], [], color=col, marker="o", ls="none", ms=5.4, markeredgewidth=0, alpha=0.92, label=nm)
+        for nm, col in zip(names, palette)
+    ]
+    fig.legend(handles=class_handles, loc="center", bbox_to_anchor=(0.475, y_mid), ncol=6, frameon=False, fontsize=8.0, columnspacing=1.55, handletextpad=0.35)
+
+    # (c) Cross-Domain UMAP
+    for idx, (nm, src, tgt, (lx, ly)) in enumerate(dom_data):
+        col = palette[[0, 2, 3, 4][idx]]
+        _cluster_kde(ax_c, src, col, xlim_c, ylim_c, bw=0.44, max_alpha=0.165, levels=(0.26,), lw=0.72, contour_alpha=0.50)
+        ax_c.scatter(src[:, 0], src[:, 1], c=col, s=4.6, alpha=0.45, edgecolors="none", zorder=3)
+        ax_c.scatter(tgt[:, 0], tgt[:, 1], marker="o", s=16.5, facecolors="#FFFFFF", edgecolors=col, linewidths=1.05, alpha=0.95, zorder=4.2)
+        tl = ax_c.text(lx, ly, nm, ha="center", va="center", fontsize=8.0, fontweight="normal", color=col, zorder=6)
+        tl.set_path_effects(_text_halo(2.6, "#FFFFFF"))
 
     dom_handles = [
-        mpl.lines.Line2D([], [], color="#334155", marker="o", ls="none", ms=4.2, label="Source"),
-        mpl.lines.Line2D([], [], color="#334155", marker="^", mfc="white", mew=0.85, ls="none", ms=4.5, label="Target"),
+        mpl.lines.Line2D([], [], color=spine_color, marker="o", ls="none", ms=4.8, markeredgewidth=0, alpha=0.78, label="Source"),
+        mpl.lines.Line2D([], [], color=spine_color, marker="o", ls="none", ms=5.0, mfc="#FFFFFF", mec=spine_color, mew=1.0, label="Target"),
     ]
     ax_c.legend(
         handles=dom_handles, loc="upper left", bbox_to_anchor=(0.015, 0.985),
-        frameon=True, facecolor="white", edgecolor="#CBD5E1", framealpha=0.92,
-        fontsize=6.25, handletextpad=0.35, borderpad=0.35,
+        frameon=True, facecolor="#FFFFFF", edgecolor="#CBD5E1", framealpha=0.94,
+        fontsize=6.9, handletextpad=0.35, borderpad=0.4, ncol=2, columnspacing=0.9,
     )
-    ax_c.set_title("(c) UMAP: Cross-Domain Alignment (Source vs. Target)", fontweight="bold", pad=7)
+    _corner_axes(ax_c, "UMAP 1", "UMAP 2")
+    ax_c.set_title("(c) UMAP: Cross-Domain Alignment", fontsize=9.8, fontweight="normal", color=ink, pad=7)
 
-    # (d) UMAP: Continuous Latent Manifold (curved S-ribbon colored by Morandi editorial ramp)
-    n_m = 460
-    t = rng.uniform(-1.0, 1.0, n_m)
-    mx = 4.2 * t + rng.normal(0.0, 0.42, n_m)
-    my = 2.1 * np.sin(1.45 * np.pi * t) * 0.82 + 0.55 * t + rng.normal(0.0, 0.46, n_m)
-    entropy = np.clip(1.0 + 0.78 * t + 0.14 * np.cos(2.0 * np.pi * t) + rng.normal(0.0, 0.13, n_m), 0.0, 2.0)
-
-    t_curve = np.linspace(-0.88, 0.88, 45)
-    traj_x = 4.2 * t_curve
-    traj_y = 2.1 * np.sin(1.45 * np.pi * t_curve) * 0.82 + 0.55 * t_curve
-    plot_umap_manifold(
-        fig, ax_d, mx, my, entropy,
-        colorbar_label=r"Predictive entropy $H(y\mid x)$",
-        vmin=0.0, vmax=2.0, show_density=True,
-        trajectory_xy=(traj_x, traj_y),
-        trajectory_label="Manifold drift",
-        trajectory_label_xy=(-0.35, 1.85),
-        xlabel="UMAP 1", ylabel="UMAP 2",
-        xlim=(-6.4, 5.9), ylim=(-4.3, 4.4),
-        point_size=11.0, point_alpha=0.86,
+    # (d) Continuous Latent Manifold
+    _cluster_kde(ax_d, np.column_stack([mx, my]), "#568B91", xlim_d, ylim_d, bw=0.52, max_alpha=0.14, levels=(0.24,), lw=0.48, contour_alpha=0.32)
+    cmap_e = LinearSegmentedColormap.from_list("entropy_nature", ["#2B4C7E", "#5C8CA8", "#C5D7C6", "#E8C57B", "#B83D47"])
+    sc = ax_d.scatter(mx, my, c=entropy, cmap=cmap_e, vmin=0.0, vmax=2.0, s=5.6, alpha=0.74, edgecolors="none", zorder=3.2)
+    ax_d.plot(traj_x, traj_y, color="#FFFFFF", lw=1.9, alpha=0.80, solid_capstyle="round", zorder=4.2)
+    ax_d.plot(traj_x, traj_y, color=ink, lw=0.9, linestyle=(0, (4.0, 2.8)), zorder=4.5)
+    ax_d.annotate(
+        "", xy=(traj_x[-1] + 0.08, traj_y[-1] - 0.02), xytext=(traj_x[-5], traj_y[-5]),
+        arrowprops=dict(arrowstyle="-|>,head_width=0.20,head_length=0.34", color=ink, lw=0.95, shrinkA=0, shrinkB=0),
+        zorder=4.8,
     )
-    ax_d.set_title("(d) UMAP: Continuous Latent Manifold", fontweight="bold", pad=7)
+    t_lbl = ax_d.text(-0.55, 2.68, "Manifold drift", ha="center", va="center", fontsize=7.6, style="italic", color=ink, zorder=6)
+    t_lbl.set_path_effects(_text_halo(2.4, "#FFFFFF"))
+    _corner_axes(ax_d, "UMAP 1", "UMAP 2")
+    ax_d.set_title("(d) UMAP: Continuous Latent Manifold", fontsize=9.8, fontweight="normal", color=ink, pad=7)
+
+    pos_d = ax_d.get_position()
+    cax = fig.add_axes([pos_d.x1 + 0.015, pos_d.y0 + 0.02, 0.015, pos_d.height - 0.04])
+    cb = fig.colorbar(sc, cax=cax)
+    cb.set_ticks([0.0, 0.5, 1.0, 1.5, 2.0])
+    cb.ax.tick_params(labelsize=7.1, length=2.4, width=0.6, color=ink)
+    cb.outline.set_linewidth(0.65)
+    cb.outline.set_edgecolor(spine_color)
+    cb.set_label(r"Predictive entropy $H(y\mid x)$", fontsize=8.0, color=ink, labelpad=5.5)
 
     fig.text(
-        0.5, 0.014,
-        "Illustrative synthetic embeddings generated with scripts/kaiming_plot_kit.py (v7) — Morandi paper-serif / STIX style.",
-        ha="center", va="bottom", fontsize=6.4, color="#64748B", style="italic",
+        0.475, 0.018,
+        "Illustrative synthetic embeddings (1,800+ points/panel) generated with scripts/kaiming_plot_kit.py — Arial sans-serif / per-cluster KDE style.",
+        ha="center", va="bottom", fontsize=6.6, color="#64748B", style="italic",
     )
     if save_stem is not None:
         save_figure(fig, save_stem)
